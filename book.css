@@ -28,6 +28,8 @@ nav {
     z-index: 90;
     width: 100%;
     border: 1px solid black;
+    position:fixed;
+    top:0;
     border-top: none;
     border-left: none;
     border-right: none;

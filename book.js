@@ -1,10 +1,10 @@
 
 
 
-const name = localStorage.getItem('firstName') || 'User';
-const dob = localStorage.getItem('dob') || 'N/A';
-const email = localStorage.getItem('userEmail') || 'N/A';
-const gender = localStorage.getItem('gender') || 'N/A';
+const name = localStorage.getItem('firstName') || 'John Doe';
+const dob = localStorage.getItem('dob') || '01/01/1990';
+const email = localStorage.getItem('userEmail') || 'johndoe@gmail.com';
+const gender = localStorage.getItem('gender') || 'M';
 
 // Check if data is available
 console.log("User Profile Data:", { name, dob, email, gender });
@@ -25,210 +25,323 @@ profile.addEventListener('click', () => {
         profileImage = "https://cdn-icons-png.flaticon.com/512/2922/2922561.png"; // Female image
     }
 
-    // Create the profile modal
-    const div = document.createElement('div');
-    div.id = 'profileModal';
-    div.style.width = '25%';
-    div.style.height = '100%';
-    div.style.backgroundColor = 'white';
-    div.style.color = '#0f346c';
-    div.style.position = 'fixed';
-    div.style.top = '0px';
-    div.style.overflowY = 'scroll';
-    div.style.right = '0';
-    div.style.scrollbarWidth = 'none';
-    div.style.msOverflowStyle = 'none';
-    div.style.WebkitOverflowScrolling = 'touch';
-    div.style.zIndex = '90000';
-    div.style.border = '1px solid #ddd';
-    div.style.boxShadow = '0px 4px 6px rgba(0, 0, 0, 0.1)';
-    div.style.borderRadius = '8px';
-    div.style.padding = '10px';
 
-    // Add user information to the modal
+     const div = document.createElement('div');
+div.id = 'profileModal';
+div.style.cssText = `
+  width: 25%;
+  height: 100%;
+  background-color: white;
+  color: #0f346c;
+  position: fixed;
+  top: 0;
+  font-family: Arial, sans-serif;
+  right: 0;
+  z-index: 10000;
+  overflow-y: auto; /* Enable vertical scrolling */
+  border: 1px solid #ddd;
+  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  padding: 20px;
+`;
+
+// Add CSS rules to hide scrollbars for different browsers
+const style = document.createElement('style');
+style.innerHTML = `
+  /* Hide scrollbar for Chrome, Safari and Opera */
+  #profileModal::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Hide scrollbar for IE, Edge and Firefox */
+  #profileModal {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+  }
+`;
+document.head.appendChild(style);
+
+
+
+
+
+    // Build appointments HTML
+    const appointments = JSON.parse(localStorage.getItem('appointments')) || [];
+    let appointmentsHTML = '';
+    
+    if (appointments.length > 0) {
+        appointmentsHTML = appointments.map(app => `
+            <div style="border: 1px solid #ddd; border-radius: 8px; padding: 15px; margin: 15px 0; background: #f9f9f9;overflow-y:auto;-ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;">
+                <div style="display: flex; align-items: center;">
+                    <img src="${app.doctorImage}" alt="Doctor" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; margin-right: 15px;">
+                    <div>
+                        <h3 style="margin: 0 0 5px 0;">${app.doctorName}</h3>
+                        <p style="margin: 0; color: #666;">${app.doctorDepartment}</p>
+                    </div>
+                </div>
+                <div style="margin-top: 10px;">
+                    <p style="margin: 5px 0;"><strong>Date:</strong> ${app.date}</p>
+                    <p style="margin: 5px 0;"><strong>Time:</strong> ${app.time}</p>
+                    <p style="margin: 5px 0; font-size: 0.9em; color: #888;">
+                        Booked on ${new Date(app.bookedAt).toLocaleDateString()}
+                    </p>
+                </div>
+            </div>
+        `).join('');
+    } else {
+        appointmentsHTML = '<p>No appointments booked yet.</p>';
+    }
+
+    // Create profile modal with appointments section
     div.innerHTML = `
-        <h2 style="text-align: center; margin-bottom: 20px;">User Information</h2>
+        <h2 style="text-align: center; margin-bottom: 20px;color:orange;display:inline-block;padding-bottom;font-weight:300;border-bottom:1px solid #0f346c">User Information</h2>
         <div style="text-align: center; padding: 20px;">
             <img src="${profileImage}" alt="Profile Image" 
                  style="width: 150px; height: 150px; border-radius: 50%; object-fit: cover; border: 3px solid #0f346c;">
         </div>
-        <h2 style='font-size:1.5rem;font-weight:100;margin-left:10%'><strong style='font-weight:800'>Name:</strong> ${name}</h2>
-        <h2 style='font-size:1.5rem;font-weight:100;margin-left:10%'><strong style='font-weight:800'>Date of Birth:</strong> ${dob}</h2>
-        <h2 style='font-size:1.5rem;font-weight:100;margin-left:10%'><strong style='font-weight:800'>Gender:</strong> ${gender}</h2>
-        <h2 style='font-size:1.5rem;font-weight:100;margin-left:10%'><strong style='font-weight:800;font-size:1.7rem'>Email:</strong> ${email}</h2>
-        <button id="closeProfile" style="display: block; margin: 20px auto; padding: 10px 20px; background-color: orange; border: none; color: white; border-radius: 5px; font-size: 1rem; cursor: pointer;">Close</button>
+        <h2 style='font-size:1.5rem;font-weight:100;margin-left:10%';><strong style='font-weight:400;color:orange'>Name:</strong> ${name}</h2>
+        <h2 style='font-size:1.5rem;font-weight:100;margin-left:10%';><strong style='font-weight:400;color:orange'>Date of Birth:</strong> ${dob}</h2>
+        <h2 style='font-size:1.5rem;font-weight:100;margin-left:10%';><strong style='font-weight:400;color:orange'>Gender:</strong> ${gender}</h2>
+        <h2 style='font-size:1.5rem;font-weight:100;margin-left:10%';><strong style='font-weight:400;color:orange'>Email:</strong> ${email}</h2>
         
-        `;
+        <h2 style="text-align: center; margin-top: 30px; margin-bottom: 20px;color:orange;border-bottom:1px solid #0f346c;font-size:1.5rem;font-family:system-ui;font-weight:200;padding-bottom:1px;display:inline-block">My Appointments</h2>
+        <div style="margin: 0 10%; max-height: 300px; overflow-y: auto;">
+            ${appointmentsHTML}
+        </div>
+                <h2 style="text-align: center; margin-top: 30px; margin-bottom: 20px;color:orange;border-bottom:1px solid #0f346c;font-size:1.5rem;font-family:system-ui;font-weight:200;padding-bottom:1px;display:inline-block">Lab Tests</h2>
+        <div style="margin: 0 10%; max-height: 300px; overflow-y: auto;">
+            <p style="text-align: center; color: #666;">No lab tests booked yet.</p>
+        </div>
+
+        
+        <button id="closeProfile" style="display: block; margin: 20px auto; padding: 10px 20px; background-color: orange; border: none; color: white; border-radius: 5px; font-size: 1rem; cursor: pointer;">Close</button>
+    `;
 
     document.body.appendChild(div);
 
-    // Close the modal on button click
-    const closeProfile = document.getElementById('closeProfile');
-    closeProfile.addEventListener('click', () => {
+    // Close button functionality
+    document.getElementById('closeProfile').addEventListener('click', () => {
         div.remove();
     });
 });
+let cart = JSON.parse(localStorage.getItem('medicalCart')) || [];
+updateCartBadge();
 
-// cart functionality
-let count = 0;
-let totalprice = 0;
-let cartItems = [];
-
-// 🟢 Load cart data from local storage when the page loads
-window.onload = function () {
-    const savedCart = JSON.parse(localStorage.getItem("cartItems")) || [];
-    const savedCount = JSON.parse(localStorage.getItem("cartCount")) || 0;
-    const savedTotalPrice = JSON.parse(localStorage.getItem("cartTotalPrice")) || 0;
-
-    cartItems = savedCart;
-    count = savedCount;
-    totalprice = savedTotalPrice;
-
-    document.getElementById("cart-count").innerHTML = count;
-};
-
-// 🟢 Function to save cart data in local storage
-function saveCartToLocalStorage() {
-    localStorage.setItem("cartItems", JSON.stringify(cartItems));
-    localStorage.setItem("cartCount", count);
-    localStorage.setItem("cartTotalPrice", totalprice);
-}
-
-// 🟢 Add item to cart
+// Add to cart function
 function addToCart(button) {
-    alert("Added to cart!");
+    const testId = parseInt(button.getAttribute('data-id'));
+    const allProducts = [...productdetails, ...productdetails1];
+    const product = allProducts.find(p => p.id === testId);
+    
+    if (!product) {
+        console.error('Product not found');
+        return;
+    }
 
-    count++;  
-    document.getElementById("cart-count").innerHTML = count;
-
-    let price = parseFloat(button.getAttribute('data-price'));
-    let name = button.getAttribute('data-name');
-    let image = button.getAttribute('data-image');
-
-    totalprice += price;
-    cartItems.push({ name, price, image });
-
-    saveCartToLocalStorage(); // Save updated cart to local storage
-    updateCartModal();
+    // Check if product already in cart
+    const existingItem = cart.find(item => item.id === testId);
+    
+    if (existingItem) {
+        existingItem.quantity += 1;
+    } else {
+        cart.push({
+            id: product.id,
+            name: product.name,
+            price: product.price,
+            img: product.img,
+            quantity: 1
+        });
+    }
+    
+    saveCart();
+    updateCartBadge();
+    alert(`${product.name} added to cart!`);
 }
 
-// 🟢 Show cart modal
-const cart = document.querySelector('#cart');
-cart.addEventListener('click', showCartModal);
-
-function showCartModal() {
-    const existingModal = document.getElementById('cartModal');
-    if (existingModal) existingModal.remove();
-let div = document.createElement('div');
-div.id = 'cartModal';
-div.style.width = '25%';
-div.style.height = '100%';
-div.style.backgroundColor = 'white';
-div.style.color = '#0f346c';
-div.style.position = 'fixed';
-div.style.top = '0px';
-div.style.overflowY = 'scroll';
-div.style.overflowX = 'hidden'; // Prevents side movement
-div.style.right = '0';
-; // Ensures it stays on the right side
-div.style.scrollbarWidth = 'none';
-div.style.border='none';
-div.style.msOverflowStyle = 'none';
-div.style.WebkitOverflowScrolling = 'touch';
-div.style.zIndex = '90000';
-div.style.boxShadow = '0px 4px 6px rgba(0, 0, 0, 0.1)';
-div.style.borderRadius = '8px';
-
-
-    let cartContent = cartItems.length === 0 
-        ? "<p>No items added yet.</p>" 
-        : cartItems.map((item, index) => `
-            <div style="border-bottom: 1px solid #ddd; padding: 10px; display: flex; align-items: center; justify-content: space-between;">
-                <div style="display: flex; align-items: center;overflow-x:hidden">
-                    <img src="${item.image}" alt="Test Image" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 2px solid #0f346c; margin-right: 10px;">
-                    <div>
-                        <p><b>${item.name}</b></p>
-                        <p style="color: orange; font-weight: bold;">Price: ₹${item.price}</p>
-                    </div>
-                </div>
-                <button onclick="removeFromCart(${index})" style="background-color: red; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 5px;">Remove</button>
-            </div>
-        `).join("");
-
-    div.innerHTML = `
-    <br.
-        <span id='close' style="margin-left:20rem;cursor:pointer;background-color:white;">
-            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="black">
-                <path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/>
-            </svg>
-        </span>
-        <br>
-        <div id="cartitems" style="width:95%;height:90%;;overflow-y:scroll; padding: 10px;  overflow-y: scroll;
-    overflow-x: hidden; /* Prevents horizontal movement */
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    -webkit-overflow-scrolling: touch;;
-   ">
-            ${cartContent}
-        </div>
-        <div id="total-price" style="color:orange; font-size: 20px; font-weight:800; margin-top: 10px;;width:100.5%;height:20px;MARGIN-LEFT:15PX;BORDER-TOP:1PX SOLID #DDD">
-             <BR>
-            Total Price To Be Paid: ₹${totalprice}
-        </div>
-        <br>
-        <BR>
-        <button style="color:wheat;background-color:#0f346c;border-radius:4px;border:1px solid wheat;width:60%;height:50px;margin-left:20%;font-size:13px" id='checkout'>Proceed To Check Out</button>
-        <br>
-        <br>
-        `;
-
-    document.body.appendChild(div);
-
-    document.getElementById('close').addEventListener('click', () => {
-        div.remove();
-
-    });
-    document.getElementById('checkout').addEventListener('click',()=>
-    {
-        alert("hello");
-    })
+// Remove from cart function
+function removeFromCart(index) {
+    cart.splice(index, 1);
+    saveCart();
+    updateCartBadge();
+    showCartModal(); // Fixed: Re-render the modal
 }
 
-// 🟢 Update cart modal
-function updateCartModal() {
-    const modal = document.getElementById('cartModal');
-    if (modal) {
-        let cartContent = cartItems.map((item, index) => `
-            <div style="border-bottom: 1px solid #ddd; padding: 10px; display: flex; align-items: center; justify-content: space-between;">
-                <div style="display: flex; align-items: center;">
-                    <img src="${item.image}" alt="Test Image" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 2px solid #0f346c; margin-right: 10px;">
-                    <div>
-                        <p><b>${item.name}</b></p>
-                        <div style="background:#0f346c;color:white">
-                        <p style="color: orange; font-weight: bold;">Price: ₹${item.price}</p>
-                        </div>
-                    </div>
-                </div>
-                <button onclick="removeFromCart(${index})" style="background-color: red; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 5px;">Remove</button>
-            </div>
-        `).join("");
+// Save cart to localStorage
+function saveCart() {
+    localStorage.setItem('medicalCart', JSON.stringify(cart));
+}
 
-        document.getElementById('cartitems').innerHTML = cartContent;
-        document.getElementById('total-price').innerHTML = `Total Price To Be Paid: ₹${totalprice}`;
+// Update cart badge
+function updateCartBadge() {
+    const count = cart.reduce((total, item) => total + item.quantity, 0);
+    const badge = document.getElementById('cart-count');
+    if (badge) {
+        badge.textContent = count;
+        badge.style.display = count > 0 
     }
 }
 
-// 🟢 Remove item from cart
-function removeFromCart(index) {
-    totalprice -= cartItems[index].price;
-    cartItems.splice(index, 1);
-    count--;
+// Show cart modal
+function showCartModal() {
+    // Remove existing modals
+    document.getElementById('cartModal')?.remove();
+    document.getElementById('profileModal')?.remove();
+    document.getElementById('popup')?.remove();
+    document.getElementById('popup1')?.remove();
 
-    document.getElementById("cart-count").innerHTML = count;
+    const div = document.createElement('div');
+    div.id = 'cartModal';
+    div.style.cssText = `
+        width: 25%;
+        height: 100%;
+        background-color: white;
+        position: fixed;
+        top: 0;
+        right: 0;
+        z-index: 10000;
+        overflow-y: auto;
+        padding: 20px;
+        box-shadow: -2px 0 10px rgba(0,0,0,0.1);
+    `;
 
-    saveCartToLocalStorage(); // Save updated cart to local storage
-    updateCartModal();
+    const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    const cartContent = cart.length > 0 
+        ? cart.map((item, index) => `
+            <div style="border-bottom: 1px solid #ddd; padding: 10px; display: flex; align-items: center; justify-content: space-between;">
+                <div style="display: flex; align-items: center;">
+                    <img src="${item.img}" alt="Product" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 2px solid #0f346c; margin-right: 10px;">
+                    <div>
+                        <p><b>${item.name}</b></p>
+                        <p>Qty: ${item.quantity}</p>
+                        <p style="color: orange; font-weight: bold;">Price: ₹${item.price * item.quantity}</p>
+                    </div>
+                </div>
+                <button class="remove-btn" data-index="${index}" style="background-color: red; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 5px;">Remove</button>
+            </div>
+        `).join('')
+        : '<p>No items in cart</p>';
+
+    div.innerHTML = `
+        <h2 style="text-align: center; margin-bottom: 20px; color: #0f346c;">Your Cart</h2>
+        <div style="margin-bottom: 20px; max-height: 70vh; overflow-y: auto;">
+            ${cartContent}
+        </div>
+        <div style="font-weight: bold; font-size: 1.2rem; text-align: right; padding: 10px; border-top: 1px solid #ddd;">
+            Total: ₹${total}
+        </div>
+        <button id="closeCart" style="display: block; margin: 20px auto; padding: 10px 20px; background-color: #0f346c; border: none; color: white; border-radius: 5px; font-size: 1rem; cursor: pointer;">Close</button>
+        <button id="checkout" style="display: block; margin: 10px auto; padding: 10px 20px; background-color: orange; border: none; color: white; border-radius: 5px; font-size: 1rem; cursor: pointer;" ${cart.length === 0 ? 'disabled' : ''}>Checkout</button>
+    `;
+
+    document.body.appendChild(div);
+
+    // Add event listeners to remove buttons
+    div.querySelectorAll('.remove-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const index = parseInt(this.getAttribute('data-index'));
+            removeFromCart(index);
+        });
+    });
+
+    // Close button
+    document.getElementById('closeCart').addEventListener('click', () => div.remove());
+    
+    // Checkout button
+    document.getElementById('checkout').addEventListener('click', () => {
+    localStorage.setItem('checkoutItems', JSON.stringify(cart));
+    let a = JSON.parse(localStorage.getItem('checkoutItems'));
+    alert(JSON.stringify(a, null, 2)); // Pretty-print the object
+    window.location.href = 'patient_details.html';
+});
 }
+
+// Initialize cart icon
+const cartIcon = document.querySelector('#cart');
+if (cartIcon) {
+    cartIcon.addEventListener('click', showCartModal);
+}
+
+// ====== PRODUCT DETAILS ======
+
+
+// ====== PRODUCT POPUPS ======
+function showProductPopup(product) {
+    // Remove existing popups
+    document.getElementById('popup')?.remove();
+    document.getElementById('popup1')?.remove();
+
+    const popup = document.createElement("div");
+    popup.style.cssText = `
+        width: 40%;
+        height: 50%;
+        background-color: white;
+        color: #0f346c;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 10000;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+        overflow-y: auto;
+    `;
+
+    popup.innerHTML = `
+        <span class="close" style="float:right; cursor:pointer;">
+            ✖
+        </span>
+        <h3 style="color:orange;font-weight:400;border-bottom:1px solid #0f346c;display:inline-block">Test Details</h3>
+        <div style="display:flex;justify-content:center;margin:20px 0">
+            <img src="${product.img}" alt="Test Image" style="width:100px; height:100px; border:2px solid #0f346c; border-radius:50%;">
+            <h3 style="margin-left:2rem;margin-top:2rem;font-size:1.8rem;font-weight:200;">${product.name}</h3>
+        </div>
+        <p><strong style="color:orange">Details:</strong> ${product.details}</p>
+        <p style="color:maroon"><strong style='color:orange'>Requirements:</strong> ${product.Requirements}</p>
+        <button style="margin-top:20px; padding:10px 20px; background-color:#0f346c; color:white; border:none; border-radius:5px; cursor:pointer;"
+                data-id="${product.id}">Add to Cart - ₹${product.price}</button>
+        
+                
+    `;
+
+    document.body.appendChild(popup);
+
+    // Event listeners
+    popup.querySelector('.close').addEventListener('click', () => popup.remove());
+    popup.querySelector('button').addEventListener('click', function() {
+        addToCart(this);
+        popup.remove();
+    });
+}
+
+// Event delegation for product clicks
+document.addEventListener('click', function(e) {
+    // Blood tests
+    if (e.target.closest('.te')) {
+        const button = e.target.closest('.te').querySelector('.te-2 button');
+        if (button) {
+            const testId = parseInt(button.getAttribute('data-id'));
+            const product = [...productdetails, ...productdetails1].find(p => p.id === testId);
+            if (product) showProductPopup(product);
+        }
+    }
+    // Antigen tests
+    else if (e.target.closest('.test-3-1-1')) {
+        const button = e.target.closest('.test-3-1-1').querySelector('.test3-2-2 button');
+        if (button) {
+            const testId = parseInt(button.getAttribute('data-id'));
+            const product = [...productdetails, ...productdetails1].find(p => p.id === testId);
+            if (product) showProductPopup(product);
+        }
+    }
+});
+
+// Initialize on page load
+window.addEventListener('DOMContentLoaded', () => {
+    updateCartBadge();
+});
+
 
 // this is use to create the popup for the booking appointements
 const doctors = [
@@ -660,147 +773,7 @@ const doctors = [
     
 
     const docCards = document.querySelectorAll(".d1");
-
-    docCards.forEach(card => {
-        card.addEventListener("click", function () {
-            const btn = this.querySelector("button");
-            if (!btn) return;
-    
-            const docId = btn.getAttribute("id");
-            const selectedDoc = doctors.find(doctor => doctor.id == docId);
-            if (!selectedDoc) return;
-    
-            // Generate next 4 days
-            const dates = [];
-            const today = new Date();
-            for (let i = 0; i < 4; i++) {
-                const date = new Date();
-                date.setDate(today.getDate() + i);
-                dates.push(date.toDateString());
-            }
-    
-            // Available time slots
-            const timeSlots = [
-                "10:00 AM - 11:00 AM",
-                "11:00 AM - 12:00 PM",
-                "3:00 PM - 4:00 PM",
-                "5:00 PM - 6:00 PM"
-            ];
-    
-            // Create overlay
-            const overlay = document.createElement("div");
-            overlay.classList.add("popup-overlay");
-    
-            // Create the pop-up container
-            const popup = document.createElement("div");
-            popup.classList.add("popup");
-            popup.style.overflowY = 'auto';
-            popup.style.scrollbarWidth = 'none';
-            popup.style.msOverflowStyle = 'none';
-            popup.style.WebkitOverflowScrolling = 'touch';
-            popup.innerHTML = `
-                <span id='close' class="close-btn">
-                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="black">
-                        <path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/>
-                    </svg>
-                </span>
-                <h3>${selectedDoc.dep}</h3>
-                <div style='display: flex; margin-bottom: 10px;'>
-                    <img src='${selectedDoc.image}' alt='Doctor Image' style='width: 260px; height: 260px; border-radius: 50%; object-fit: cover; margin-right: 10px; position:relative; top:-10px; left:2rem'>
-                    <div style='width:60%; margin-left:5rem; border:1px solid white; text-align:center; margin-top:20px'>
-                        <br>
-                        <h2>${selectedDoc.name}</h2>
-                        <p><strong style="color:orange">Experience:</strong> ${selectedDoc.experience} Years</p>
-                        <p><strong style="color:orange">Languages Known:</strong> ${selectedDoc.languages.join(", ")}</p>
-                    </div>
-                </div>
-    
-                <h3>Select a Date:</h3>
-                <div id="date-container" class="date-container">
-                    ${dates.map(date => `<div class="date-box" data-date="${date}">${date}</div>`).join('')}
-                </div>
-    
-                <h3>Select a Time Slot:</h3>
-                <div id="time-container" class="time-container"></div>
-    
-                <button id="confirm-btn" class="confirm-btn" disabled>Confirm Appointment</button>
-            `;
-    
-            document.body.appendChild(overlay);
-            document.body.appendChild(popup);
-            document.body.classList.add("no-scroll");
-    
-            let selectedDate = null;
-            let selectedTime = null;
-    
-            function updateTimeSlots() {
-                const timeContainer = document.getElementById("time-container");
-                timeContainer.innerHTML = "";
-                const now = new Date();
-                const currentHour = now.getHours();
-    
-                timeSlots.forEach(slot => {
-                    const [startTime] = slot.split(" - ");
-                    const [hour, minute] = startTime.split(":");
-                    const isPM = startTime.includes("PM");
-                    let slotHour = parseInt(hour);
-    
-                    if (isPM && slotHour !== 12) slotHour += 12;
-                    if (!isPM && slotHour === 12) slotHour = 0;
-    
-                    const isPastSlot = selectedDate === today.toDateString() && slotHour <= currentHour;
-    
-                    const timeDiv = document.createElement("div");
-                    timeDiv.classList.add("time-box");
-                    timeDiv.textContent = slot;
-                    if (isPastSlot) {
-                        timeDiv.classList.add("disabled");
-                        timeDiv.style.opacity = "0.5";
-                        timeDiv.style.pointerEvents = "none";
-                    } else {
-                        timeDiv.addEventListener("click", function () {
-                            document.querySelectorAll(".time-box").forEach(t => t.classList.remove("active"));
-                            this.classList.add("active");
-                            selectedTime = this.textContent;
-                            document.getElementById("confirm-btn").disabled = false;
-                        });
-                    }
-                    timeContainer.appendChild(timeDiv);
-                });
-            }
-    
-            document.querySelectorAll(".date-box").forEach(dateDiv => {
-                dateDiv.addEventListener("click", function () {
-                    document.querySelectorAll(".date-box").forEach(d => d.classList.remove("active"));
-                    this.classList.add("active");
-                    selectedDate = this.getAttribute("data-date");
-                    updateTimeSlots();
-                });
-            });
-    
-            document.getElementById("confirm-btn").addEventListener("click", () => {
-                if (!selectedDate || !selectedTime) {
-                    alert("Please select both a date and time.");
-                    return;
-                }
-                alert(`Appointment booked with ${selectedDoc.name} on ${selectedDate} at ${selectedTime}`);
-                document.body.removeChild(popup);
-                document.body.removeChild(overlay);
-                document.body.classList.remove("no-scroll");
-            });
-    
-            document.getElementById('close').addEventListener("click", () => {
-                document.body.removeChild(popup);
-                document.body.removeChild(overlay);
-                document.body.classList.remove("no-scroll");
-            });
-        });
-    });
-    
-// for the 2nd department cardio
-const docCards1 = document.querySelectorAll(".d2");
-
-docCards1.forEach(card => {
+docCards.forEach(card => {
     card.addEventListener("click", function () {
         const btn = this.querySelector("button");
         if (!btn) return;
@@ -830,14 +803,14 @@ docCards1.forEach(card => {
         const overlay = document.createElement("div");
         overlay.classList.add("popup-overlay");
         document.body.appendChild(overlay);
-        document.body.style.overflow = "hidden"; // Prevent scrolling
+        document.body.style.overflow = "hidden";
 
         // Create the pop-up container
         const popup = document.createElement("div");
         popup.classList.add("popup");
         popup.style.overflowY = "auto"; 
-        popup.style.scrollbarWidth = 'none'; // Hides scrollbar in Firefox
-        popup.style.msOverflowStyle = 'none'; // Hides scrollbar in IE/Edge
+        popup.style.scrollbarWidth = 'none';
+        popup.style.msOverflowStyle = 'none';
         popup.style.WebkitOverflowScrolling = 'touch'
         popup.innerHTML = `
             <span id='close' class="close-btn">
@@ -873,14 +846,13 @@ docCards1.forEach(card => {
         let selectedDate = null;
         let selectedTime = null;
 
-        // Handle date selection
+        // Handle date selection (unchanged)
         document.querySelectorAll(".date-box").forEach(dateDiv => {
             dateDiv.addEventListener("click", function () {
                 document.querySelectorAll(".date-box").forEach(d => d.classList.remove("active"));
                 this.classList.add("active");
                 selectedDate = this.getAttribute("data-date");
 
-                // Clear previous time slots and generate new ones
                 const timeContainer = document.getElementById("time-container");
                 timeContainer.innerHTML = "";
 
@@ -892,7 +864,6 @@ docCards1.forEach(card => {
                     timeDiv.classList.add("time-box");
                     timeDiv.textContent = slot;
 
-                    // Disable past time slots if today is selected
                     const [startHour] = slot.split(":")[0].split(" ");
                     if (isToday && parseInt(startHour) <= currentHour) {
                         timeDiv.classList.add("disabled");
@@ -914,40 +885,177 @@ docCards1.forEach(card => {
         function closePopup() {
             popup.remove();
             overlay.remove();
-            document.body.style.overflow = ""; // Enable scrolling again
+            document.body.style.overflow = "";
         }
 
         // Close popup on clicking the close button
         document.getElementById("close").addEventListener("click", closePopup);
         overlay.addEventListener("click", closePopup);
 
-        // Confirm appointment
+        // Modified confirm button - now shows patient details form
         document.getElementById("confirm-btn").addEventListener("click", function () {
             if (!selectedDate || !selectedTime) {
                 alert("Please select a date and time slot!");
                 return;
             }
-            alert(`Appointment booked for ${selectedDoc.name} on ${selectedDate} at ${selectedTime}`);
-            closePopup();
+
+            // Hide the appointment selection content and show patient details form
+            popup.innerHTML = `
+                <span id='close-details' class="close-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="black">
+                        <path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/>
+                    </svg>
+                </span>
+                <h2 style="text-align: center; color: #0f346c; margin-bottom: 20px;">Patient Details</h2>
+                
+                <div style="padding: 20px;">
+                    <p style="text-align: center; margin-bottom: 20px; color: #666;">
+                        <strong>Appointment:</strong> ${selectedDoc.name} on ${selectedDate} at ${selectedTime}
+                    </p>
+                    
+                    <form id="patient-form" style="display: flex; flex-direction: column; gap: 15px;">
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Patient Name *</label>
+                            <input type="text" id="patient-name" required 
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Gender *</label>
+                            <select id="patient-gender" required 
+                                    style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Phone Number *</label>
+                            <input type="tel" id="patient-phone" required 
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;"
+                                   placeholder="Enter 10-digit phone number">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Age *</label>
+                            <input type="number" id="patient-age" required min="1" max="120"
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;"
+                                   placeholder="Enter age">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Blood Group</label>
+                            <select id="patient-blood-group" 
+                                    style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                                <option value="">Select Blood Group</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Address *</label>
+                            <textarea id="patient-address" required rows="3"
+                                      style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; resize: vertical;"
+                                      placeholder="Enter complete address"></textarea>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px; margin-top: 20px;">
+                            <button type="button" id="back-btn" 
+                                    style="flex: 1; padding: 12px; background-color: #ccc; border: none; color: #333; border-radius: 5px; font-size: 16px; cursor: pointer;">
+                                Back
+                            </button>
+                            <button type="submit" id="final-confirm-btn" 
+                                    style="flex: 2; padding: 12px; background-color: #0f346c; border: none; color: white; border-radius: 5px; font-size: 16px; cursor: pointer;">
+                                Confirm Booking
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `;
+
+            // Close button for patient details form
+            document.getElementById("close-details").addEventListener("click", closePopup);
+
+            // Back button - return to appointment selection
+            document.getElementById("back-btn").addEventListener("click", function() {
+                // Recreate the original appointment selection popup
+                location.reload(); // Simple way to reset, you can implement a more elegant solution
+            });
+
+            // Handle form submission
+            document.getElementById("patient-form").addEventListener("submit", function(e) {
+                e.preventDefault();
+                
+                // Get patient details
+                const patientName = document.getElementById("patient-name").value.trim();
+                const patientGender = document.getElementById("patient-gender").value;
+                const patientPhone = document.getElementById("patient-phone").value.trim();
+                const patientAge = document.getElementById("patient-age").value;
+                const patientBloodGroup = document.getElementById("patient-blood-group").value;
+                const patientAddress = document.getElementById("patient-address").value.trim();
+                
+                // Validate phone number
+                if (!/^\d{10}$/.test(patientPhone)) {
+                    alert("Please enter a valid 10-digit phone number!");
+                    return;
+                }
+                
+                // Create comprehensive appointment object with patient details
+                const appointment = {
+                    doctorName: selectedDoc.name,
+                    doctorDepartment: selectedDoc.dep,
+                    doctorImage: selectedDoc.image,
+                    doctorExperience: selectedDoc.experience,
+                    doctorLanguages: selectedDoc.languages,
+                    date: selectedDate,
+                    time: selectedTime,
+                    patientDetails: {
+                        name: patientName,
+                        gender: patientGender,
+                        phone: patientPhone,
+                        age: parseInt(patientAge),
+                        bloodGroup: patientBloodGroup,
+                        address: patientAddress
+                    },
+                    bookedAt: new Date().toISOString(),
+                    appointmentId: Date.now() + Math.random() // Simple unique ID
+                };
+                
+                // Store in local storage
+                let appointments = JSON.parse(localStorage.getItem('appointments')) || [];
+                appointments.push(appointment);
+                localStorage.setItem('appointments', JSON.stringify(appointments));
+                
+                // Show success message
+                alert(`Appointment successfully booked!\n\nPatient: ${patientName}\nDoctor: ${selectedDoc.name}\nDate: ${selectedDate}\nTime: ${selectedTime}`);
+                closePopup();
+            });
         });
     });
 });
 
-// it is a function to show the popup for the appointment booking for the 3rd department dental department
-// it is a function to show the popup for the appointment booking for the 3rd department dental department
-const docCards2 = document.querySelectorAll(".d3");
+// for the 2nd department cardio
+const docCards1 = document.querySelectorAll(".d2");
 
-docCards2.forEach(card => {
+docCards1.forEach(card => {
     card.addEventListener("click", function () {
-        const btn2 = card.querySelector("button"); // Get the button inside the clicked card
-        if (!btn2) return; // Ensure the button exists
+        const btn = this.querySelector("button");
+        if (!btn) return;
 
-        const docId = btn2.getAttribute("id"); // Get doctor ID from the button
-        if (!docId) return; // Exit if no ID is found
-
+        const docId = btn.getAttribute("id");
         const selectedDoc = doctors.find(doctor => doctor.id == docId);
-        if (!selectedDoc) return; // Exit if doctor is not found
+        if (!selectedDoc) return;
 
+        // Generate next 4 days
         const dates = [];
         const today = new Date();
         for (let i = 0; i < 4; i++) {
@@ -963,159 +1071,20 @@ docCards2.forEach(card => {
             "3:00 PM - 4:00 PM",
             "5:00 PM - 6:00 PM"
         ];
-        const overlay = document.createElement("div");
-        overlay.classList.add("popup-overlay");
-
-        const popup = document.createElement("div");
-        popup.classList.add("popup");
-        popup.style.overflowY = "auto";
-        popup.style.scrollbarWidth = 'none'; // Hides scrollbar in Firefox
-        popup.style.msOverflowStyle = 'none'; // Hides scrollbar in IE/Edge
-        popup.style.WebkitOverflowScrolling = 'touch'; // Enables smooth scrolling in Safari
-      
-        popup.innerHTML = `
-            <span id='close' class="close-btn">
-                <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="black">
-                    <path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/>
-                </svg>
-            </span>
-             <h3>${selectedDoc.dep}</h3>
-            <div style='display: flex; margin-bottom: 10px;'>
-           
-            <img src='${selectedDoc.image}' alt='Doctor Image' style='width: 260px; height: 260px; border-radius: 50%; object-fit: cover;  margin-right: 10px;position:relative;top:-10px;left:2rem'>
-             <div style='width:60%;margin-left:5rem;border:1px solid white;text-align:center;margin-top:20px'>
-             <br>
-             
-              <h2>${selectedDoc.name}</h2>
-            <p><strong style="color:orange">Experience:</strong> ${selectedDoc.experience} Years</p>
-            
-            <p><strong style="color:orange">Languages Known:</strong> ${selectedDoc.languages.join(", ")}</p>
-            </div>
-            </div>
-
-            <h3>Select a Date:</h3>
-            <div id="date-container" class="date-container">
-                ${dates.map(date => `<div class="date-box" data-date="${date}">${date}</div>`).join('')}
-            </div>
-
-            <h3>Select a Time Slot:</h3>
-            <div id="time-container" class="time-container"></div>
-
-            <button id="confirm-btn" class="confirm-btn" disabled>Confirm Appointment</button>
-        `;
-
-        document.body.appendChild(overlay);
-        document.body.appendChild(popup);
-        document.body.classList.add("no-scroll");
-
-        let selectedDate = null;
-        let selectedTime = null;
-
-        function updateTimeSlots() {
-            const timeContainer = document.getElementById("time-container");
-            timeContainer.innerHTML = "";
-            const now = new Date();
-            const currentHour = now.getHours();
-
-            timeSlots.forEach(slot => {
-                const [startTime] = slot.split(" - "); 
-                const [hour, minute] = startTime.split(":");
-                const isPM = startTime.includes("PM");
-                let slotHour = parseInt(hour);
-
-                if (isPM && slotHour !== 12) slotHour += 12;
-                if (!isPM && slotHour === 12) slotHour = 0;
-
-                const isPastSlot = selectedDate === today.toDateString() && slotHour <= currentHour;
-
-                const timeDiv = document.createElement("div");
-                timeDiv.classList.add("time-box");
-                timeDiv.textContent = slot;
-                if (isPastSlot) {
-                    timeDiv.classList.add("disabled");
-                    timeDiv.style.opacity = "0.5";
-                    timeDiv.style.pointerEvents = "none";
-                } else {
-                    timeDiv.addEventListener("click", function () {
-                        document.querySelectorAll(".time-box").forEach(t => t.classList.remove("active"));
-                        this.classList.add("active");
-                        selectedTime = this.textContent;
-                        document.getElementById("confirm-btn").disabled = false;
-                    });
-                }
-                timeContainer.appendChild(timeDiv);
-            });
-        }
-
-        document.querySelectorAll(".date-box").forEach(dateDiv => {
-            dateDiv.addEventListener("click", function () {
-                document.querySelectorAll(".date-box").forEach(d => d.classList.remove("active"));
-                this.classList.add("active");
-                selectedDate = this.getAttribute("data-date");
-
-                updateTimeSlots();
-            });
-        });
-
-        document.getElementById("confirm-btn").addEventListener("click", () => {
-            if (!selectedDate || !selectedTime) {
-                alert("Please select both a date and time.");
-                return;
-            }
-            alert(`Appointment booked with ${selectedDoc.name} on ${selectedDate} at ${selectedTime}`);
-            document.body.removeChild(popup);
-            document.body.removeChild(overlay);
-            document.body.classList.remove("no-scroll");
-        });
-
-        document.getElementById('close').addEventListener("click", () => {
-            document.body.removeChild(popup);
-            document.body.removeChild(overlay);
-            document.body.classList.remove("no-scroll");
-        });
-    });
-});
-
-// the above function is used to create or to generate the pop up for the dermatology department
-
-const docCards3 = document.querySelectorAll('.d4');
-
-docCards3.forEach(card => {
-    card.addEventListener("click", () => {
-        const btn3 = card.querySelector('button');
-        const docId = btn3.getAttribute('id');
-        if (!docId) return;
-
-        const selectedDoc = doctors.find(doctor => doctor.id == docId);
-        if (!selectedDoc) return;
-
-        const dates = [];
-        const today = new Date();
-        for (let i = 0; i < 4; i++) {
-            const date = new Date();
-            date.setDate(today.getDate() + i);
-            dates.push(date.toDateString());
-        }
-
-        const timeSlots = [
-            "10:00 AM - 11:00 AM",
-            "11:00 AM - 12:00 PM",
-            "3:00 PM - 4:00 PM",
-            "5:00 PM - 6:00 PM"
-        ];
 
         // Create overlay
         const overlay = document.createElement("div");
         overlay.classList.add("popup-overlay");
+        document.body.appendChild(overlay);
+        document.body.style.overflow = "hidden";
 
-        // Create popup
+        // Create the pop-up container
         const popup = document.createElement("div");
         popup.classList.add("popup");
-        popup.style.overflowY = "auto";
-          popup.style.scrollbarWidth = 'none'; // Hides scrollbar in Firefox
-        popup.style.msOverflowStyle = 'none'; // Hides scrollbar in IE/Edge
-        popup.style.WebkitOverflowScrolling = 'touch';  
-
+        popup.style.overflowY = "auto"; 
+        popup.style.scrollbarWidth = 'none';
+        popup.style.msOverflowStyle = 'none';
+        popup.style.WebkitOverflowScrolling = 'touch'
         popup.innerHTML = `
             <span id='close' class="close-btn">
                 <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="black">
@@ -1123,6 +1092,7 @@ docCards3.forEach(card => {
                 </svg>
             </span>
             <h3>${selectedDoc.dep}</h3>
+
             <div style='display: flex; margin-bottom: 10px;'>
                 <img src='${selectedDoc.image}' alt='Doctor Image' style='width: 260px; height: 260px; border-radius: 50%; object-fit: cover; margin-right: 10px; position:relative; top:-10px; left:2rem'>
                 <div style='width:60%; margin-left:5rem; border:1px solid white; text-align:center; margin-top:20px'>
@@ -1141,94 +1111,772 @@ docCards3.forEach(card => {
             <h3>Select a Time Slot:</h3>
             <div id="time-container" class="time-container"></div>
 
-            <button id="confirm-btn" class="confirm-btn" disabled>Confirm Appointment</button>
+            <button id="confirm-btn" class="confirm-btn">Confirm Appointment</button>
         `;
 
-        document.body.appendChild(overlay);
         document.body.appendChild(popup);
-        document.body.classList.add("no-scroll");
 
         let selectedDate = null;
         let selectedTime = null;
 
-        function updateTimeSlots() {
-            const timeContainer = document.getElementById("time-container");
-            timeContainer.innerHTML = "";
-            const now = new Date();
-            const currentHour = now.getHours();
-
-            timeSlots.forEach(slot => {
-                const [startTime] = slot.split(" - "); 
-                const [hour, minute] = startTime.split(":");
-                const isPM = startTime.includes("PM");
-                let slotHour = parseInt(hour);
-
-                if (isPM && slotHour !== 12) slotHour += 12;
-                if (!isPM && slotHour === 12) slotHour = 0;
-
-                const isPastSlot = selectedDate === today.toDateString() && slotHour <= currentHour;
-
-                const timeDiv = document.createElement("div");
-                timeDiv.classList.add("time-box");
-                timeDiv.textContent = slot;
-                if (isPastSlot) {
-                    timeDiv.classList.add("disabled");
-                    timeDiv.style.opacity = "0.5";
-                    timeDiv.style.pointerEvents = "none";
-                } else {
-                    timeDiv.addEventListener("click", function () {
-                        document.querySelectorAll(".time-box").forEach(t => t.classList.remove("active"));
-                        this.classList.add("active");
-                        selectedTime = this.textContent;
-                        document.getElementById("confirm-btn").disabled = false;
-                    });
-                }
-                timeContainer.appendChild(timeDiv);
-            });
-        }
-
+        // Handle date selection (unchanged)
         document.querySelectorAll(".date-box").forEach(dateDiv => {
             dateDiv.addEventListener("click", function () {
                 document.querySelectorAll(".date-box").forEach(d => d.classList.remove("active"));
                 this.classList.add("active");
                 selectedDate = this.getAttribute("data-date");
 
-                updateTimeSlots();
+                const timeContainer = document.getElementById("time-container");
+                timeContainer.innerHTML = "";
+
+                const isToday = (new Date(selectedDate).toDateString() === today.toDateString());
+                const currentHour = today.getHours();
+
+                timeSlots.forEach(slot => {
+                    const timeDiv = document.createElement("div");
+                    timeDiv.classList.add("time-box");
+                    timeDiv.textContent = slot;
+
+                    const [startHour] = slot.split(":")[0].split(" ");
+                    if (isToday && parseInt(startHour) <= currentHour) {
+                        timeDiv.classList.add("disabled");
+                        timeDiv.style.opacity = "0.5";
+                    } else {
+                        timeDiv.addEventListener("click", function () {
+                            document.querySelectorAll(".time-box").forEach(t => t.classList.remove("active"));
+                            this.classList.add("active");
+                            selectedTime = this.textContent;
+                        });
+                    }
+
+                    timeContainer.appendChild(timeDiv);
+                });
             });
         });
 
-        document.getElementById("confirm-btn").addEventListener("click", () => {
+        // Close popup function
+        function closePopup() {
+            popup.remove();
+            overlay.remove();
+            document.body.style.overflow = "";
+        }
+
+        // Close popup on clicking the close button
+        document.getElementById("close").addEventListener("click", closePopup);
+        overlay.addEventListener("click", closePopup);
+
+        // Modified confirm button - now shows patient details form
+        document.getElementById("confirm-btn").addEventListener("click", function () {
             if (!selectedDate || !selectedTime) {
-                alert("Please select both a date and time.");
+                alert("Please select a date and time slot!");
                 return;
             }
-            alert(`Appointment booked with ${selectedDoc.name} on ${selectedDate} at ${selectedTime}`);
-            document.body.removeChild(popup);
-            document.body.removeChild(overlay);
-            document.body.classList.remove("no-scroll");
-        });
 
-        document.getElementById('close').addEventListener("click", () => {
-            document.body.removeChild(popup);
-            document.body.removeChild(overlay);
-            document.body.classList.remove("no-scroll");
+            // Hide the appointment selection content and show patient details form
+            popup.innerHTML = `
+                <span id='close-details' class="close-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="black">
+                        <path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/>
+                    </svg>
+                </span>
+                <h2 style="text-align: center; color: #0f346c; margin-bottom: 20px;">Patient Details</h2>
+                
+                <div style="padding: 20px;">
+                    <p style="text-align: center; margin-bottom: 20px; color: #666;">
+                        <strong>Appointment:</strong> ${selectedDoc.name} on ${selectedDate} at ${selectedTime}
+                    </p>
+                    
+                    <form id="patient-form" style="display: flex; flex-direction: column; gap: 15px;">
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Patient Name *</label>
+                            <input type="text" id="patient-name" required 
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Gender *</label>
+                            <select id="patient-gender" required 
+                                    style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Phone Number *</label>
+                            <input type="tel" id="patient-phone" required 
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;"
+                                   placeholder="Enter 10-digit phone number">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Age *</label>
+                            <input type="number" id="patient-age" required min="1" max="120"
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;"
+                                   placeholder="Enter age">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Blood Group</label>
+                            <select id="patient-blood-group" 
+                                    style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                                <option value="">Select Blood Group</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Address *</label>
+                            <textarea id="patient-address" required rows="3"
+                                      style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; resize: vertical;"
+                                      placeholder="Enter complete address"></textarea>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px; margin-top: 20px;">
+                            <button type="button" id="back-btn" 
+                                    style="flex: 1; padding: 12px; background-color: #ccc; border: none; color: #333; border-radius: 5px; font-size: 16px; cursor: pointer;">
+                                Back
+                            </button>
+                            <button type="submit" id="final-confirm-btn" 
+                                    style="flex: 2; padding: 12px; background-color: #0f346c; border: none; color: white; border-radius: 5px; font-size: 16px; cursor: pointer;">
+                                Confirm Booking
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `;
+
+            // Close button for patient details form
+            document.getElementById("close-details").addEventListener("click", closePopup);
+
+            // Back button - return to appointment selection
+            document.getElementById("back-btn").addEventListener("click", function() {
+                // Recreate the original appointment selection popup
+                location.reload(); // Simple way to reset, you can implement a more elegant solution
+            });
+
+            // Handle form submission
+            document.getElementById("patient-form").addEventListener("submit", function(e) {
+                e.preventDefault();
+                
+                // Get patient details
+                const patientName = document.getElementById("patient-name").value.trim();
+                const patientGender = document.getElementById("patient-gender").value;
+                const patientPhone = document.getElementById("patient-phone").value.trim();
+                const patientAge = document.getElementById("patient-age").value;
+                const patientBloodGroup = document.getElementById("patient-blood-group").value;
+                const patientAddress = document.getElementById("patient-address").value.trim();
+                
+                // Validate phone number
+                if (!/^\d{10}$/.test(patientPhone)) {
+                    alert("Please enter a valid 10-digit phone number!");
+                    return;
+                }
+                
+                // Create comprehensive appointment object with patient details
+                const appointment = {
+                    doctorName: selectedDoc.name,
+                    doctorDepartment: selectedDoc.dep,
+                    doctorImage: selectedDoc.image,
+                    doctorExperience: selectedDoc.experience,
+                    doctorLanguages: selectedDoc.languages,
+                    date: selectedDate,
+                    time: selectedTime,
+                    patientDetails: {
+                        name: patientName,
+                        gender: patientGender,
+                        phone: patientPhone,
+                        age: parseInt(patientAge),
+                        bloodGroup: patientBloodGroup,
+                        address: patientAddress
+                    },
+                    bookedAt: new Date().toISOString(),
+                    appointmentId: Date.now() + Math.random() // Simple unique ID
+                };
+                
+                // Store in local storage
+                let appointments = JSON.parse(localStorage.getItem('appointments')) || [];
+                appointments.push(appointment);
+                localStorage.setItem('appointments', JSON.stringify(appointments));
+                
+                // Show success message
+                alert(`Appointment successfully booked!\n\nPatient: ${patientName}\nDoctor: ${selectedDoc.name}\nDate: ${selectedDate}\nTime: ${selectedTime}`);
+                closePopup();
+            });
         });
     });
 });
+
+
+// it is a function to show the popup for the appointment booking for the 3rd department dental department
+
+const docCards2 = document.querySelectorAll(".d3");
+docCards2.forEach(card => {
+    card.addEventListener("click", function () {
+        const btn = this.querySelector("button");
+        if (!btn) return;
+
+        const docId = btn.getAttribute("id");
+        const selectedDoc = doctors.find(doctor => doctor.id == docId);
+        if (!selectedDoc) return;
+
+        // Generate next 4 days
+        const dates = [];
+        const today = new Date();
+        for (let i = 0; i < 4; i++) {
+            const date = new Date();
+            date.setDate(today.getDate() + i);
+            dates.push(date.toDateString());
+        }
+
+        // Available time slots
+        const timeSlots = [
+            "10:00 AM - 11:00 AM",
+            "11:00 AM - 12:00 PM",
+            "3:00 PM - 4:00 PM",
+            "5:00 PM - 6:00 PM"
+        ];
+
+        // Create overlay
+        const overlay = document.createElement("div");
+        overlay.classList.add("popup-overlay");
+        document.body.appendChild(overlay);
+        document.body.style.overflow = "hidden";
+
+        // Create the pop-up container
+        const popup = document.createElement("div");
+        popup.classList.add("popup");
+        popup.style.overflowY = "auto"; 
+        popup.style.scrollbarWidth = 'none';
+        popup.style.msOverflowStyle = 'none';
+        popup.style.WebkitOverflowScrolling = 'touch'
+        popup.innerHTML = `
+            <span id='close' class="close-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="black">
+                    <path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/>
+                </svg>
+            </span>
+            <h3>${selectedDoc.dep}</h3>
+
+            <div style='display: flex; margin-bottom: 10px;'>
+                <img src='${selectedDoc.image}' alt='Doctor Image' style='width: 260px; height: 260px; border-radius: 50%; object-fit: cover; margin-right: 10px; position:relative; top:-10px; left:2rem'>
+                <div style='width:60%; margin-left:5rem; border:1px solid white; text-align:center; margin-top:20px'>
+                    <br>
+                    <h2>${selectedDoc.name}</h2>
+                    <p><strong style="color:orange">Experience:</strong> ${selectedDoc.experience} Years</p>
+                    <p><strong style="color:orange">Languages Known:</strong> ${selectedDoc.languages.join(", ")}</p>
+                </div>
+            </div>
+
+            <h3>Select a Date:</h3>
+            <div id="date-container" class="date-container">
+                ${dates.map(date => `<div class="date-box" data-date="${date}">${date}</div>`).join('')}
+            </div>
+
+            <h3>Select a Time Slot:</h3>
+            <div id="time-container" class="time-container"></div>
+
+            <button id="confirm-btn" class="confirm-btn">Confirm Appointment</button>
+        `;
+
+        document.body.appendChild(popup);
+
+        let selectedDate = null;
+        let selectedTime = null;
+
+        // Handle date selection (unchanged)
+        document.querySelectorAll(".date-box").forEach(dateDiv => {
+            dateDiv.addEventListener("click", function () {
+                document.querySelectorAll(".date-box").forEach(d => d.classList.remove("active"));
+                this.classList.add("active");
+                selectedDate = this.getAttribute("data-date");
+
+                const timeContainer = document.getElementById("time-container");
+                timeContainer.innerHTML = "";
+
+                const isToday = (new Date(selectedDate).toDateString() === today.toDateString());
+                const currentHour = today.getHours();
+
+                timeSlots.forEach(slot => {
+                    const timeDiv = document.createElement("div");
+                    timeDiv.classList.add("time-box");
+                    timeDiv.textContent = slot;
+
+                    const [startHour] = slot.split(":")[0].split(" ");
+                    if (isToday && parseInt(startHour) <= currentHour) {
+                        timeDiv.classList.add("disabled");
+                        timeDiv.style.opacity = "0.5";
+                    } else {
+                        timeDiv.addEventListener("click", function () {
+                            document.querySelectorAll(".time-box").forEach(t => t.classList.remove("active"));
+                            this.classList.add("active");
+                            selectedTime = this.textContent;
+                        });
+                    }
+
+                    timeContainer.appendChild(timeDiv);
+                });
+            });
+        });
+
+        // Close popup function
+        function closePopup() {
+            popup.remove();
+            overlay.remove();
+            document.body.style.overflow = "";
+        }
+
+        // Close popup on clicking the close button
+        document.getElementById("close").addEventListener("click", closePopup);
+        overlay.addEventListener("click", closePopup);
+
+        // Modified confirm button - now shows patient details form
+        document.getElementById("confirm-btn").addEventListener("click", function () {
+            if (!selectedDate || !selectedTime) {
+                alert("Please select a date and time slot!");
+                return;
+            }
+
+            // Hide the appointment selection content and show patient details form
+            popup.innerHTML = `
+                <span id='close-details' class="close-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="black">
+                        <path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/>
+                    </svg>
+                </span>
+                <h2 style="text-align: center; color: #0f346c; margin-bottom: 20px;">Patient Details</h2>
+                
+                <div style="padding: 20px;">
+                    <p style="text-align: center; margin-bottom: 20px; color: #666;">
+                        <strong>Appointment:</strong> ${selectedDoc.name} on ${selectedDate} at ${selectedTime}
+                    </p>
+                    
+                    <form id="patient-form" style="display: flex; flex-direction: column; gap: 15px;">
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Patient Name *</label>
+                            <input type="text" id="patient-name" required 
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Gender *</label>
+                            <select id="patient-gender" required 
+                                    style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Phone Number *</label>
+                            <input type="tel" id="patient-phone" required 
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;"
+                                   placeholder="Enter 10-digit phone number">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Age *</label>
+                            <input type="number" id="patient-age" required min="1" max="120"
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;"
+                                   placeholder="Enter age">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Blood Group</label>
+                            <select id="patient-blood-group" 
+                                    style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                                <option value="">Select Blood Group</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Address *</label>
+                            <textarea id="patient-address" required rows="3"
+                                      style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; resize: vertical;"
+                                      placeholder="Enter complete address"></textarea>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px; margin-top: 20px;">
+                            <button type="button" id="back-btn" 
+                                    style="flex: 1; padding: 12px; background-color: #ccc; border: none; color: #333; border-radius: 5px; font-size: 16px; cursor: pointer;">
+                                Back
+                            </button>
+                            <button type="submit" id="final-confirm-btn" 
+                                    style="flex: 2; padding: 12px; background-color: #0f346c; border: none; color: white; border-radius: 5px; font-size: 16px; cursor: pointer;">
+                                Confirm Booking
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `;
+
+            // Close button for patient details form
+            document.getElementById("close-details").addEventListener("click", closePopup);
+
+            // Back button - return to appointment selection
+            document.getElementById("back-btn").addEventListener("click", function() {
+                // Recreate the original appointment selection popup
+                location.reload(); // Simple way to reset, you can implement a more elegant solution
+            });
+
+            // Handle form submission
+            document.getElementById("patient-form").addEventListener("submit", function(e) {
+                e.preventDefault();
+                
+                // Get patient details
+                const patientName = document.getElementById("patient-name").value.trim();
+                const patientGender = document.getElementById("patient-gender").value;
+                const patientPhone = document.getElementById("patient-phone").value.trim();
+                const patientAge = document.getElementById("patient-age").value;
+                const patientBloodGroup = document.getElementById("patient-blood-group").value;
+                const patientAddress = document.getElementById("patient-address").value.trim();
+                
+                // Validate phone number
+                if (!/^\d{10}$/.test(patientPhone)) {
+                    alert("Please enter a valid 10-digit phone number!");
+                    return;
+                }
+                
+                // Create comprehensive appointment object with patient details
+                const appointment = {
+                    doctorName: selectedDoc.name,
+                    doctorDepartment: selectedDoc.dep,
+                    doctorImage: selectedDoc.image,
+                    doctorExperience: selectedDoc.experience,
+                    doctorLanguages: selectedDoc.languages,
+                    date: selectedDate,
+                    time: selectedTime,
+                    patientDetails: {
+                        name: patientName,
+                        gender: patientGender,
+                        phone: patientPhone,
+                        age: parseInt(patientAge),
+                        bloodGroup: patientBloodGroup,
+                        address: patientAddress
+                    },
+                    bookedAt: new Date().toISOString(),
+                    appointmentId: Date.now() + Math.random() // Simple unique ID
+                };
+                
+                // Store in local storage
+                let appointments = JSON.parse(localStorage.getItem('appointments')) || [];
+                appointments.push(appointment);
+                localStorage.setItem('appointments', JSON.stringify(appointments));
+                
+                // Show success message
+                alert(`Appointment successfully booked!\n\nPatient: ${patientName}\nDoctor: ${selectedDoc.name}\nDate: ${selectedDate}\nTime: ${selectedTime}`);
+                closePopup();
+            });
+        });
+    });
+});
+
+
+const docCards3 = document.querySelectorAll('.d4');
+docCards3.forEach(card => {
+    card.addEventListener("click", function () {
+        const btn = this.querySelector("button");
+        if (!btn) return;
+
+        const docId = btn.getAttribute("id");
+        const selectedDoc = doctors.find(doctor => doctor.id == docId);
+        if (!selectedDoc) return;
+
+        // Generate next 4 days
+        const dates = [];
+        const today = new Date();
+        for (let i = 0; i < 4; i++) {
+            const date = new Date();
+            date.setDate(today.getDate() + i);
+            dates.push(date.toDateString());
+        }
+
+        // Available time slots
+        const timeSlots = [
+            "10:00 AM - 11:00 AM",
+            "11:00 AM - 12:00 PM",
+            "3:00 PM - 4:00 PM",
+            "5:00 PM - 6:00 PM"
+        ];
+
+        // Create overlay
+        const overlay = document.createElement("div");
+        overlay.classList.add("popup-overlay");
+        document.body.appendChild(overlay);
+        document.body.style.overflow = "hidden";
+
+        // Create the pop-up container
+        const popup = document.createElement("div");
+        popup.classList.add("popup");
+        popup.style.overflowY = "auto"; 
+        popup.style.scrollbarWidth = 'none';
+        popup.style.msOverflowStyle = 'none';
+        popup.style.WebkitOverflowScrolling = 'touch'
+        popup.innerHTML = `
+            <span id='close' class="close-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="black">
+                    <path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/>
+                </svg>
+            </span>
+            <h3>${selectedDoc.dep}</h3>
+
+            <div style='display: flex; margin-bottom: 10px;'>
+                <img src='${selectedDoc.image}' alt='Doctor Image' style='width: 260px; height: 260px; border-radius: 50%; object-fit: cover; margin-right: 10px; position:relative; top:-10px; left:2rem'>
+                <div style='width:60%; margin-left:5rem; border:1px solid white; text-align:center; margin-top:20px'>
+                    <br>
+                    <h2>${selectedDoc.name}</h2>
+                    <p><strong style="color:orange">Experience:</strong> ${selectedDoc.experience} Years</p>
+                    <p><strong style="color:orange">Languages Known:</strong> ${selectedDoc.languages.join(", ")}</p>
+                </div>
+            </div>
+
+            <h3>Select a Date:</h3>
+            <div id="date-container" class="date-container">
+                ${dates.map(date => `<div class="date-box" data-date="${date}">${date}</div>`).join('')}
+            </div>
+
+            <h3>Select a Time Slot:</h3>
+            <div id="time-container" class="time-container"></div>
+
+            <button id="confirm-btn" class="confirm-btn">Confirm Appointment</button>
+        `;
+
+        document.body.appendChild(popup);
+
+        let selectedDate = null;
+        let selectedTime = null;
+
+        // Handle date selection (unchanged)
+        document.querySelectorAll(".date-box").forEach(dateDiv => {
+            dateDiv.addEventListener("click", function () {
+                document.querySelectorAll(".date-box").forEach(d => d.classList.remove("active"));
+                this.classList.add("active");
+                selectedDate = this.getAttribute("data-date");
+
+                const timeContainer = document.getElementById("time-container");
+                timeContainer.innerHTML = "";
+
+                const isToday = (new Date(selectedDate).toDateString() === today.toDateString());
+                const currentHour = today.getHours();
+
+                timeSlots.forEach(slot => {
+                    const timeDiv = document.createElement("div");
+                    timeDiv.classList.add("time-box");
+                    timeDiv.textContent = slot;
+
+                    const [startHour] = slot.split(":")[0].split(" ");
+                    if (isToday && parseInt(startHour) <= currentHour) {
+                        timeDiv.classList.add("disabled");
+                        timeDiv.style.opacity = "0.5";
+                    } else {
+                        timeDiv.addEventListener("click", function () {
+                            document.querySelectorAll(".time-box").forEach(t => t.classList.remove("active"));
+                            this.classList.add("active");
+                            selectedTime = this.textContent;
+                        });
+                    }
+
+                    timeContainer.appendChild(timeDiv);
+                });
+            });
+        });
+
+        // Close popup function
+        function closePopup() {
+            popup.remove();
+            overlay.remove();
+            document.body.style.overflow = "";
+        }
+
+        // Close popup on clicking the close button
+        document.getElementById("close").addEventListener("click", closePopup);
+        overlay.addEventListener("click", closePopup);
+
+        // Modified confirm button - now shows patient details form
+        document.getElementById("confirm-btn").addEventListener("click", function () {
+            if (!selectedDate || !selectedTime) {
+                alert("Please select a date and time slot!");
+                return;
+            }
+
+            // Hide the appointment selection content and show patient details form
+            popup.innerHTML = `
+                <span id='close-details' class="close-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="black">
+                        <path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/>
+                    </svg>
+                </span>
+                <h2 style="text-align: center; color: #0f346c; margin-bottom: 20px;">Patient Details</h2>
+                
+                <div style="padding: 20px;">
+                    <p style="text-align: center; margin-bottom: 20px; color: #666;">
+                        <strong>Appointment:</strong> ${selectedDoc.name} on ${selectedDate} at ${selectedTime}
+                    </p>
+                    
+                    <form id="patient-form" style="display: flex; flex-direction: column; gap: 15px;">
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Patient Name *</label>
+                            <input type="text" id="patient-name" required 
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Gender *</label>
+                            <select id="patient-gender" required 
+                                    style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Phone Number *</label>
+                            <input type="tel" id="patient-phone" required 
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;"
+                                   placeholder="Enter 10-digit phone number">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Age *</label>
+                            <input type="number" id="patient-age" required min="1" max="120"
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;"
+                                   placeholder="Enter age">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Blood Group</label>
+                            <select id="patient-blood-group" 
+                                    style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                                <option value="">Select Blood Group</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Address *</label>
+                            <textarea id="patient-address" required rows="3"
+                                      style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; resize: vertical;"
+                                      placeholder="Enter complete address"></textarea>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px; margin-top: 20px;">
+                            <button type="button" id="back-btn" 
+                                    style="flex: 1; padding: 12px; background-color: #ccc; border: none; color: #333; border-radius: 5px; font-size: 16px; cursor: pointer;">
+                                Back
+                            </button>
+                            <button type="submit" id="final-confirm-btn" 
+                                    style="flex: 2; padding: 12px; background-color: #0f346c; border: none; color: white; border-radius: 5px; font-size: 16px; cursor: pointer;">
+                                Confirm Booking
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `;
+
+            // Close button for patient details form
+            document.getElementById("close-details").addEventListener("click", closePopup);
+
+            // Back button - return to appointment selection
+            document.getElementById("back-btn").addEventListener("click", function() {
+                // Recreate the original appointment selection popup
+                location.reload(); // Simple way to reset, you can implement a more elegant solution
+            });
+
+            // Handle form submission
+            document.getElementById("patient-form").addEventListener("submit", function(e) {
+                e.preventDefault();
+                
+                // Get patient details
+                const patientName = document.getElementById("patient-name").value.trim();
+                const patientGender = document.getElementById("patient-gender").value;
+                const patientPhone = document.getElementById("patient-phone").value.trim();
+                const patientAge = document.getElementById("patient-age").value;
+                const patientBloodGroup = document.getElementById("patient-blood-group").value;
+                const patientAddress = document.getElementById("patient-address").value.trim();
+                
+                // Validate phone number
+                if (!/^\d{10}$/.test(patientPhone)) {
+                    alert("Please enter a valid 10-digit phone number!");
+                    return;
+                }
+                
+                // Create comprehensive appointment object with patient details
+                const appointment = {
+                    doctorName: selectedDoc.name,
+                    doctorDepartment: selectedDoc.dep,
+                    doctorImage: selectedDoc.image,
+                    doctorExperience: selectedDoc.experience,
+                    doctorLanguages: selectedDoc.languages,
+                    date: selectedDate,
+                    time: selectedTime,
+                    patientDetails: {
+                        name: patientName,
+                        gender: patientGender,
+                        phone: patientPhone,
+                        age: parseInt(patientAge),
+                        bloodGroup: patientBloodGroup,
+                        address: patientAddress
+                    },
+                    bookedAt: new Date().toISOString(),
+                    appointmentId: Date.now() + Math.random() // Simple unique ID
+                };
+                
+                // Store in local storage
+                let appointments = JSON.parse(localStorage.getItem('appointments')) || [];
+                appointments.push(appointment);
+                localStorage.setItem('appointments', JSON.stringify(appointments));
+                
+                // Show success message
+                alert(`Appointment successfully booked!\n\nPatient: ${patientName}\nDoctor: ${selectedDoc.name}\nDate: ${selectedDate}\nTime: ${selectedTime}`);
+                closePopup();
+            });
+        });
+    });
+});
+
+
 
 // doctors card for gastrology department
 
 const docCards4 = document.querySelectorAll('.d5');
-
 docCards4.forEach(card => {
-    card.addEventListener("click", () => {
-        const btn4 = card.querySelector('button');
-        const docId = btn4.getAttribute('id');
-        if (!docId) return;
+    card.addEventListener("click", function () {
+        const btn = this.querySelector("button");
+        if (!btn) return;
 
+        const docId = btn.getAttribute("id");
         const selectedDoc = doctors.find(doctor => doctor.id == docId);
         if (!selectedDoc) return;
 
+        // Generate next 4 days
         const dates = [];
         const today = new Date();
         for (let i = 0; i < 4; i++) {
@@ -1237,6 +1885,7 @@ docCards4.forEach(card => {
             dates.push(date.toDateString());
         }
 
+        // Available time slots
         const timeSlots = [
             "10:00 AM - 11:00 AM",
             "11:00 AM - 12:00 PM",
@@ -1247,15 +1896,16 @@ docCards4.forEach(card => {
         // Create overlay
         const overlay = document.createElement("div");
         overlay.classList.add("popup-overlay");
+        document.body.appendChild(overlay);
+        document.body.style.overflow = "hidden";
 
-        // Create popup
+        // Create the pop-up container
         const popup = document.createElement("div");
         popup.classList.add("popup");
-        popup.style.overflowY = "auto";
-          popup.style.scrollbarWidth = 'none'; // Hides scrollbar in Firefox
-        popup.style.msOverflowStyle = 'none'; // Hides scrollbar in IE/Edge
-        popup.style.WebkitOverflowScrolling = 'touch';  
-
+        popup.style.overflowY = "auto"; 
+        popup.style.scrollbarWidth = 'none';
+        popup.style.msOverflowStyle = 'none';
+        popup.style.WebkitOverflowScrolling = 'touch'
         popup.innerHTML = `
             <span id='close' class="close-btn">
                 <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="black">
@@ -1263,6 +1913,7 @@ docCards4.forEach(card => {
                 </svg>
             </span>
             <h3>${selectedDoc.dep}</h3>
+
             <div style='display: flex; margin-bottom: 10px;'>
                 <img src='${selectedDoc.image}' alt='Doctor Image' style='width: 260px; height: 260px; border-radius: 50%; object-fit: cover; margin-right: 10px; position:relative; top:-10px; left:2rem'>
                 <div style='width:60%; margin-left:5rem; border:1px solid white; text-align:center; margin-top:20px'>
@@ -1281,92 +1932,226 @@ docCards4.forEach(card => {
             <h3>Select a Time Slot:</h3>
             <div id="time-container" class="time-container"></div>
 
-            <button id="confirm-btn" class="confirm-btn" disabled>Confirm Appointment</button>
+            <button id="confirm-btn" class="confirm-btn">Confirm Appointment</button>
         `;
 
-        document.body.appendChild(overlay);
         document.body.appendChild(popup);
-        document.body.classList.add("no-scroll");
 
         let selectedDate = null;
         let selectedTime = null;
 
-        function updateTimeSlots() {
-            const timeContainer = document.getElementById("time-container");
-            timeContainer.innerHTML = "";
-            const now = new Date();
-            const currentHour = now.getHours();
-
-            timeSlots.forEach(slot => {
-                const [startTime] = slot.split(" - "); 
-                const [hour, minute] = startTime.split(":");
-                const isPM = startTime.includes("PM");
-                let slotHour = parseInt(hour);
-
-                if (isPM && slotHour !== 12) slotHour += 12;
-                if (!isPM && slotHour === 12) slotHour = 0;
-
-                const isPastSlot = selectedDate === today.toDateString() && slotHour <= currentHour;
-
-                const timeDiv = document.createElement("div");
-                timeDiv.classList.add("time-box");
-                timeDiv.textContent = slot;
-                if (isPastSlot) {
-                    timeDiv.classList.add("disabled");
-                    timeDiv.style.opacity = "0.5";
-                    timeDiv.style.pointerEvents = "none";
-                } else {
-                    timeDiv.addEventListener("click", function () {
-                        document.querySelectorAll(".time-box").forEach(t => t.classList.remove("active"));
-                        this.classList.add("active");
-                        selectedTime = this.textContent;
-                        document.getElementById("confirm-btn").disabled = false;
-                    });
-                }
-                timeContainer.appendChild(timeDiv);
-            });
-        }
-
+        // Handle date selection (unchanged)
         document.querySelectorAll(".date-box").forEach(dateDiv => {
             dateDiv.addEventListener("click", function () {
                 document.querySelectorAll(".date-box").forEach(d => d.classList.remove("active"));
                 this.classList.add("active");
                 selectedDate = this.getAttribute("data-date");
 
-                updateTimeSlots();
+                const timeContainer = document.getElementById("time-container");
+                timeContainer.innerHTML = "";
+
+                const isToday = (new Date(selectedDate).toDateString() === today.toDateString());
+                const currentHour = today.getHours();
+
+                timeSlots.forEach(slot => {
+                    const timeDiv = document.createElement("div");
+                    timeDiv.classList.add("time-box");
+                    timeDiv.textContent = slot;
+
+                    const [startHour] = slot.split(":")[0].split(" ");
+                    if (isToday && parseInt(startHour) <= currentHour) {
+                        timeDiv.classList.add("disabled");
+                        timeDiv.style.opacity = "0.5";
+                    } else {
+                        timeDiv.addEventListener("click", function () {
+                            document.querySelectorAll(".time-box").forEach(t => t.classList.remove("active"));
+                            this.classList.add("active");
+                            selectedTime = this.textContent;
+                        });
+                    }
+
+                    timeContainer.appendChild(timeDiv);
+                });
             });
         });
 
-        document.getElementById("confirm-btn").addEventListener("click", () => {
+        // Close popup function
+        function closePopup() {
+            popup.remove();
+            overlay.remove();
+            document.body.style.overflow = "";
+        }
+
+        // Close popup on clicking the close button
+        document.getElementById("close").addEventListener("click", closePopup);
+        overlay.addEventListener("click", closePopup);
+
+        // Modified confirm button - now shows patient details form
+        document.getElementById("confirm-btn").addEventListener("click", function () {
             if (!selectedDate || !selectedTime) {
-                alert("Please select both a date and time.");
+                alert("Please select a date and time slot!");
                 return;
             }
-            alert(`Appointment booked with ${selectedDoc.name} on ${selectedDate} at ${selectedTime}`);
-            document.body.removeChild(popup);
-            document.body.removeChild(overlay);
-            document.body.classList.remove("no-scroll");
-        });
 
-        document.getElementById('close').addEventListener("click", () => {
-            document.body.removeChild(popup);
-            document.body.removeChild(overlay);
-            document.body.classList.remove("no-scroll");
+            // Hide the appointment selection content and show patient details form
+            popup.innerHTML = `
+                <span id='close-details' class="close-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="black">
+                        <path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/>
+                    </svg>
+                </span>
+                <h2 style="text-align: center; color: #0f346c; margin-bottom: 20px;">Patient Details</h2>
+                
+                <div style="padding: 20px;">
+                    <p style="text-align: center; margin-bottom: 20px; color: #666;">
+                        <strong>Appointment:</strong> ${selectedDoc.name} on ${selectedDate} at ${selectedTime}
+                    </p>
+                    
+                    <form id="patient-form" style="display: flex; flex-direction: column; gap: 15px;">
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Patient Name *</label>
+                            <input type="text" id="patient-name" required 
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Gender *</label>
+                            <select id="patient-gender" required 
+                                    style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Phone Number *</label>
+                            <input type="tel" id="patient-phone" required 
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;"
+                                   placeholder="Enter 10-digit phone number">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Age *</label>
+                            <input type="number" id="patient-age" required min="1" max="120"
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;"
+                                   placeholder="Enter age">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Blood Group</label>
+                            <select id="patient-blood-group" 
+                                    style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                                <option value="">Select Blood Group</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Address *</label>
+                            <textarea id="patient-address" required rows="3"
+                                      style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; resize: vertical;"
+                                      placeholder="Enter complete address"></textarea>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px; margin-top: 20px;">
+                            <button type="button" id="back-btn" 
+                                    style="flex: 1; padding: 12px; background-color: #ccc; border: none; color: #333; border-radius: 5px; font-size: 16px; cursor: pointer;">
+                                Back
+                            </button>
+                            <button type="submit" id="final-confirm-btn" 
+                                    style="flex: 2; padding: 12px; background-color: #0f346c; border: none; color: white; border-radius: 5px; font-size: 16px; cursor: pointer;">
+                                Confirm Booking
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `;
+
+            // Close button for patient details form
+            document.getElementById("close-details").addEventListener("click", closePopup);
+
+            // Back button - return to appointment selection
+            document.getElementById("back-btn").addEventListener("click", function() {
+                // Recreate the original appointment selection popup
+                location.reload(); // Simple way to reset, you can implement a more elegant solution
+            });
+
+            // Handle form submission
+            document.getElementById("patient-form").addEventListener("submit", function(e) {
+                e.preventDefault();
+                
+                // Get patient details
+                const patientName = document.getElementById("patient-name").value.trim();
+                const patientGender = document.getElementById("patient-gender").value;
+                const patientPhone = document.getElementById("patient-phone").value.trim();
+                const patientAge = document.getElementById("patient-age").value;
+                const patientBloodGroup = document.getElementById("patient-blood-group").value;
+                const patientAddress = document.getElementById("patient-address").value.trim();
+                
+                // Validate phone number
+                if (!/^\d{10}$/.test(patientPhone)) {
+                    alert("Please enter a valid 10-digit phone number!");
+                    return;
+                }
+                
+                // Create comprehensive appointment object with patient details
+                const appointment = {
+                    doctorName: selectedDoc.name,
+                    doctorDepartment: selectedDoc.dep,
+                    doctorImage: selectedDoc.image,
+                    doctorExperience: selectedDoc.experience,
+                    doctorLanguages: selectedDoc.languages,
+                    date: selectedDate,
+                    time: selectedTime,
+                    patientDetails: {
+                        name: patientName,
+                        gender: patientGender,
+                        phone: patientPhone,
+                        age: parseInt(patientAge),
+                        bloodGroup: patientBloodGroup,
+                        address: patientAddress
+                    },
+                    bookedAt: new Date().toISOString(),
+                    appointmentId: Date.now() + Math.random() // Simple unique ID
+                };
+                
+                // Store in local storage
+                let appointments = JSON.parse(localStorage.getItem('appointments')) || [];
+                appointments.push(appointment);
+                localStorage.setItem('appointments', JSON.stringify(appointments));
+                
+                // Show success message
+                alert(`Appointment successfully booked!\n\nPatient: ${patientName}\nDoctor: ${selectedDoc.name}\nDate: ${selectedDate}\nTime: ${selectedTime}`);
+                closePopup();
+            });
         });
     });
 });
+
+
+
+
 // the below code is for the pop and booking appointent funcionlaity for the gynecology department
 const docCards5 = document.querySelectorAll('.d6');
-
 docCards5.forEach(card => {
-    card.addEventListener("click", () => {
-        const btn5 = card.querySelector('button');
-        const docId = btn5.getAttribute('id');
-        if (!docId) return;
+    card.addEventListener("click", function () {
+        const btn = this.querySelector("button");
+        if (!btn) return;
 
+        const docId = btn.getAttribute("id");
         const selectedDoc = doctors.find(doctor => doctor.id == docId);
         if (!selectedDoc) return;
 
+        // Generate next 4 days
         const dates = [];
         const today = new Date();
         for (let i = 0; i < 4; i++) {
@@ -1375,6 +2160,7 @@ docCards5.forEach(card => {
             dates.push(date.toDateString());
         }
 
+        // Available time slots
         const timeSlots = [
             "10:00 AM - 11:00 AM",
             "11:00 AM - 12:00 PM",
@@ -1385,15 +2171,16 @@ docCards5.forEach(card => {
         // Create overlay
         const overlay = document.createElement("div");
         overlay.classList.add("popup-overlay");
+        document.body.appendChild(overlay);
+        document.body.style.overflow = "hidden";
 
-        // Create popup
+        // Create the pop-up container
         const popup = document.createElement("div");
         popup.classList.add("popup");
-        popup.style.overflowY = "auto";
-          popup.style.scrollbarWidth = 'none'; // Hides scrollbar in Firefox
-        popup.style.msOverflowStyle = 'none'; // Hides scrollbar in IE/Edge
-        popup.style.WebkitOverflowScrolling = 'touch';  
-
+        popup.style.overflowY = "auto"; 
+        popup.style.scrollbarWidth = 'none';
+        popup.style.msOverflowStyle = 'none';
+        popup.style.WebkitOverflowScrolling = 'touch'
         popup.innerHTML = `
             <span id='close' class="close-btn">
                 <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="black">
@@ -1401,6 +2188,7 @@ docCards5.forEach(card => {
                 </svg>
             </span>
             <h3>${selectedDoc.dep}</h3>
+
             <div style='display: flex; margin-bottom: 10px;'>
                 <img src='${selectedDoc.image}' alt='Doctor Image' style='width: 260px; height: 260px; border-radius: 50%; object-fit: cover; margin-right: 10px; position:relative; top:-10px; left:2rem'>
                 <div style='width:60%; margin-left:5rem; border:1px solid white; text-align:center; margin-top:20px'>
@@ -1419,92 +2207,224 @@ docCards5.forEach(card => {
             <h3>Select a Time Slot:</h3>
             <div id="time-container" class="time-container"></div>
 
-            <button id="confirm-btn" class="confirm-btn" disabled>Confirm Appointment</button>
+            <button id="confirm-btn" class="confirm-btn">Confirm Appointment</button>
         `;
 
-        document.body.appendChild(overlay);
         document.body.appendChild(popup);
-        document.body.classList.add("no-scroll");
 
         let selectedDate = null;
         let selectedTime = null;
 
-        function updateTimeSlots() {
-            const timeContainer = document.getElementById("time-container");
-            timeContainer.innerHTML = "";
-            const now = new Date();
-            const currentHour = now.getHours();
-
-            timeSlots.forEach(slot => {
-                const [startTime] = slot.split(" - "); 
-                const [hour, minute] = startTime.split(":");
-                const isPM = startTime.includes("PM");
-                let slotHour = parseInt(hour);
-
-                if (isPM && slotHour !== 12) slotHour += 12;
-                if (!isPM && slotHour === 12) slotHour = 0;
-
-                const isPastSlot = selectedDate === today.toDateString() && slotHour <= currentHour;
-
-                const timeDiv = document.createElement("div");
-                timeDiv.classList.add("time-box");
-                timeDiv.textContent = slot;
-                if (isPastSlot) {
-                    timeDiv.classList.add("disabled");
-                    timeDiv.style.opacity = "0.5";
-                    timeDiv.style.pointerEvents = "none";
-                } else {
-                    timeDiv.addEventListener("click", function () {
-                        document.querySelectorAll(".time-box").forEach(t => t.classList.remove("active"));
-                        this.classList.add("active");
-                        selectedTime = this.textContent;
-                        document.getElementById("confirm-btn").disabled = false;
-                    });
-                }
-                timeContainer.appendChild(timeDiv);
-            });
-        }
-
+        // Handle date selection (unchanged)
         document.querySelectorAll(".date-box").forEach(dateDiv => {
             dateDiv.addEventListener("click", function () {
                 document.querySelectorAll(".date-box").forEach(d => d.classList.remove("active"));
                 this.classList.add("active");
                 selectedDate = this.getAttribute("data-date");
 
-                updateTimeSlots();
+                const timeContainer = document.getElementById("time-container");
+                timeContainer.innerHTML = "";
+
+                const isToday = (new Date(selectedDate).toDateString() === today.toDateString());
+                const currentHour = today.getHours();
+
+                timeSlots.forEach(slot => {
+                    const timeDiv = document.createElement("div");
+                    timeDiv.classList.add("time-box");
+                    timeDiv.textContent = slot;
+
+                    const [startHour] = slot.split(":")[0].split(" ");
+                    if (isToday && parseInt(startHour) <= currentHour) {
+                        timeDiv.classList.add("disabled");
+                        timeDiv.style.opacity = "0.5";
+                    } else {
+                        timeDiv.addEventListener("click", function () {
+                            document.querySelectorAll(".time-box").forEach(t => t.classList.remove("active"));
+                            this.classList.add("active");
+                            selectedTime = this.textContent;
+                        });
+                    }
+
+                    timeContainer.appendChild(timeDiv);
+                });
             });
         });
 
-        document.getElementById("confirm-btn").addEventListener("click", () => {
+        // Close popup function
+        function closePopup() {
+            popup.remove();
+            overlay.remove();
+            document.body.style.overflow = "";
+        }
+
+        // Close popup on clicking the close button
+        document.getElementById("close").addEventListener("click", closePopup);
+        overlay.addEventListener("click", closePopup);
+
+        // Modified confirm button - now shows patient details form
+        document.getElementById("confirm-btn").addEventListener("click", function () {
             if (!selectedDate || !selectedTime) {
-                alert("Please select both a date and time.");
+                alert("Please select a date and time slot!");
                 return;
             }
-            alert(`Appointment booked with ${selectedDoc.name} on ${selectedDate} at ${selectedTime}`);
-            document.body.removeChild(popup);
-            document.body.removeChild(overlay);
-            document.body.classList.remove("no-scroll");
-        });
 
-        document.getElementById('close').addEventListener("click", () => {
-            document.body.removeChild(popup);
-            document.body.removeChild(overlay);
-            document.body.classList.remove("no-scroll");
+            // Hide the appointment selection content and show patient details form
+            popup.innerHTML = `
+                <span id='close-details' class="close-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="black">
+                        <path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/>
+                    </svg>
+                </span>
+                <h2 style="text-align: center; color: #0f346c; margin-bottom: 20px;">Patient Details</h2>
+                
+                <div style="padding: 20px;">
+                    <p style="text-align: center; margin-bottom: 20px; color: #666;">
+                        <strong>Appointment:</strong> ${selectedDoc.name} on ${selectedDate} at ${selectedTime}
+                    </p>
+                    
+                    <form id="patient-form" style="display: flex; flex-direction: column; gap: 15px;">
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Patient Name *</label>
+                            <input type="text" id="patient-name" required 
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Gender *</label>
+                            <select id="patient-gender" required 
+                                    style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Phone Number *</label>
+                            <input type="tel" id="patient-phone" required 
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;"
+                                   placeholder="Enter 10-digit phone number">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Age *</label>
+                            <input type="number" id="patient-age" required min="1" max="120"
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;"
+                                   placeholder="Enter age">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Blood Group</label>
+                            <select id="patient-blood-group" 
+                                    style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                                <option value="">Select Blood Group</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Address *</label>
+                            <textarea id="patient-address" required rows="3"
+                                      style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; resize: vertical;"
+                                      placeholder="Enter complete address"></textarea>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px; margin-top: 20px;">
+                            <button type="button" id="back-btn" 
+                                    style="flex: 1; padding: 12px; background-color: #ccc; border: none; color: #333; border-radius: 5px; font-size: 16px; cursor: pointer;">
+                                Back
+                            </button>
+                            <button type="submit" id="final-confirm-btn" 
+                                    style="flex: 2; padding: 12px; background-color: #0f346c; border: none; color: white; border-radius: 5px; font-size: 16px; cursor: pointer;">
+                                Confirm Booking
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `;
+
+            // Close button for patient details form
+            document.getElementById("close-details").addEventListener("click", closePopup);
+
+            // Back button - return to appointment selection
+            document.getElementById("back-btn").addEventListener("click", function() {
+                // Recreate the original appointment selection popup
+                location.reload(); // Simple way to reset, you can implement a more elegant solution
+            });
+
+            // Handle form submission
+            document.getElementById("patient-form").addEventListener("submit", function(e) {
+                e.preventDefault();
+                
+                // Get patient details
+                const patientName = document.getElementById("patient-name").value.trim();
+                const patientGender = document.getElementById("patient-gender").value;
+                const patientPhone = document.getElementById("patient-phone").value.trim();
+                const patientAge = document.getElementById("patient-age").value;
+                const patientBloodGroup = document.getElementById("patient-blood-group").value;
+                const patientAddress = document.getElementById("patient-address").value.trim();
+                
+                // Validate phone number
+                if (!/^\d{10}$/.test(patientPhone)) {
+                    alert("Please enter a valid 10-digit phone number!");
+                    return;
+                }
+                
+                // Create comprehensive appointment object with patient details
+                const appointment = {
+                    doctorName: selectedDoc.name,
+                    doctorDepartment: selectedDoc.dep,
+                    doctorImage: selectedDoc.image,
+                    doctorExperience: selectedDoc.experience,
+                    doctorLanguages: selectedDoc.languages,
+                    date: selectedDate,
+                    time: selectedTime,
+                    patientDetails: {
+                        name: patientName,
+                        gender: patientGender,
+                        phone: patientPhone,
+                        age: parseInt(patientAge),
+                        bloodGroup: patientBloodGroup,
+                        address: patientAddress
+                    },
+                    bookedAt: new Date().toISOString(),
+                    appointmentId: Date.now() + Math.random() // Simple unique ID
+                };
+                
+                // Store in local storage
+                let appointments = JSON.parse(localStorage.getItem('appointments')) || [];
+                appointments.push(appointment);
+                localStorage.setItem('appointments', JSON.stringify(appointments));
+                
+                // Show success message
+                alert(`Appointment successfully booked!\n\nPatient: ${patientName}\nDoctor: ${selectedDoc.name}\nDate: ${selectedDate}\nTime: ${selectedTime}`);
+                closePopup();
+            });
         });
     });
 });
+
+
 // the beolow code is belongs to oncology department for booking appointment for patient portal
 const docCards6 = document.querySelectorAll('.d7');
-
 docCards6.forEach(card => {
-    card.addEventListener("click", () => {
-        const btn6 = card.querySelector('button');
-        const docId = btn6.getAttribute('id');
-        if (!docId) return;
+    card.addEventListener("click", function () {
+        const btn = this.querySelector("button");
+        if (!btn) return;
 
+        const docId = btn.getAttribute("id");
         const selectedDoc = doctors.find(doctor => doctor.id == docId);
         if (!selectedDoc) return;
 
+        // Generate next 4 days
         const dates = [];
         const today = new Date();
         for (let i = 0; i < 4; i++) {
@@ -1513,6 +2433,7 @@ docCards6.forEach(card => {
             dates.push(date.toDateString());
         }
 
+        // Available time slots
         const timeSlots = [
             "10:00 AM - 11:00 AM",
             "11:00 AM - 12:00 PM",
@@ -1523,15 +2444,16 @@ docCards6.forEach(card => {
         // Create overlay
         const overlay = document.createElement("div");
         overlay.classList.add("popup-overlay");
+        document.body.appendChild(overlay);
+        document.body.style.overflow = "hidden";
 
-        // Create popup
+        // Create the pop-up container
         const popup = document.createElement("div");
         popup.classList.add("popup");
-        popup.style.overflowY = "auto";
-          popup.style.scrollbarWidth = 'none'; // Hides scrollbar in Firefox
-        popup.style.msOverflowStyle = 'none'; // Hides scrollbar in IE/Edge
-        popup.style.WebkitOverflowScrolling = 'touch';  
-
+        popup.style.overflowY = "auto"; 
+        popup.style.scrollbarWidth = 'none';
+        popup.style.msOverflowStyle = 'none';
+        popup.style.WebkitOverflowScrolling = 'touch'
         popup.innerHTML = `
             <span id='close' class="close-btn">
                 <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="black">
@@ -1539,6 +2461,7 @@ docCards6.forEach(card => {
                 </svg>
             </span>
             <h3>${selectedDoc.dep}</h3>
+
             <div style='display: flex; margin-bottom: 10px;'>
                 <img src='${selectedDoc.image}' alt='Doctor Image' style='width: 260px; height: 260px; border-radius: 50%; object-fit: cover; margin-right: 10px; position:relative; top:-10px; left:2rem'>
                 <div style='width:60%; margin-left:5rem; border:1px solid white; text-align:center; margin-top:20px'>
@@ -1557,92 +2480,222 @@ docCards6.forEach(card => {
             <h3>Select a Time Slot:</h3>
             <div id="time-container" class="time-container"></div>
 
-            <button id="confirm-btn" class="confirm-btn" disabled>Confirm Appointment</button>
+            <button id="confirm-btn" class="confirm-btn">Confirm Appointment</button>
         `;
 
-        document.body.appendChild(overlay);
         document.body.appendChild(popup);
-        document.body.classList.add("no-scroll");
 
         let selectedDate = null;
         let selectedTime = null;
 
-        function updateTimeSlots() {
-            const timeContainer = document.getElementById("time-container");
-            timeContainer.innerHTML = "";
-            const now = new Date();
-            const currentHour = now.getHours();
-
-            timeSlots.forEach(slot => {
-                const [startTime] = slot.split(" - "); 
-                const [hour, minute] = startTime.split(":");
-                const isPM = startTime.includes("PM");
-                let slotHour = parseInt(hour);
-
-                if (isPM && slotHour !== 12) slotHour += 12;
-                if (!isPM && slotHour === 12) slotHour = 0;
-
-                const isPastSlot = selectedDate === today.toDateString() && slotHour <= currentHour;
-
-                const timeDiv = document.createElement("div");
-                timeDiv.classList.add("time-box");
-                timeDiv.textContent = slot;
-                if (isPastSlot) {
-                    timeDiv.classList.add("disabled");
-                    timeDiv.style.opacity = "0.5";
-                    timeDiv.style.pointerEvents = "none";
-                } else {
-                    timeDiv.addEventListener("click", function () {
-                        document.querySelectorAll(".time-box").forEach(t => t.classList.remove("active"));
-                        this.classList.add("active");
-                        selectedTime = this.textContent;
-                        document.getElementById("confirm-btn").disabled = false;
-                    });
-                }
-                timeContainer.appendChild(timeDiv);
-            });
-        }
-
+        // Handle date selection (unchanged)
         document.querySelectorAll(".date-box").forEach(dateDiv => {
             dateDiv.addEventListener("click", function () {
                 document.querySelectorAll(".date-box").forEach(d => d.classList.remove("active"));
                 this.classList.add("active");
                 selectedDate = this.getAttribute("data-date");
 
-                updateTimeSlots();
+                const timeContainer = document.getElementById("time-container");
+                timeContainer.innerHTML = "";
+
+                const isToday = (new Date(selectedDate).toDateString() === today.toDateString());
+                const currentHour = today.getHours();
+
+                timeSlots.forEach(slot => {
+                    const timeDiv = document.createElement("div");
+                    timeDiv.classList.add("time-box");
+                    timeDiv.textContent = slot;
+
+                    const [startHour] = slot.split(":")[0].split(" ");
+                    if (isToday && parseInt(startHour) <= currentHour) {
+                        timeDiv.classList.add("disabled");
+                        timeDiv.style.opacity = "0.5";
+                    } else {
+                        timeDiv.addEventListener("click", function () {
+                            document.querySelectorAll(".time-box").forEach(t => t.classList.remove("active"));
+                            this.classList.add("active");
+                            selectedTime = this.textContent;
+                        });
+                    }
+
+                    timeContainer.appendChild(timeDiv);
+                });
             });
         });
 
-        document.getElementById("confirm-btn").addEventListener("click", () => {
+        // Close popup function
+        function closePopup() {
+            popup.remove();
+            overlay.remove();
+            document.body.style.overflow = "";
+        }
+
+        // Close popup on clicking the close button
+        document.getElementById("close").addEventListener("click", closePopup);
+        overlay.addEventListener("click", closePopup);
+
+        // Modified confirm button - now shows patient details form
+        document.getElementById("confirm-btn").addEventListener("click", function () {
             if (!selectedDate || !selectedTime) {
-                alert("Please select both a date and time.");
+                alert("Please select a date and time slot!");
                 return;
             }
-            alert(`Appointment booked with ${selectedDoc.name} on ${selectedDate} at ${selectedTime}`);
-            document.body.removeChild(popup);
-            document.body.removeChild(overlay);
-            document.body.classList.remove("no-scroll");
-        });
 
-        document.getElementById('close').addEventListener("click", () => {
-            document.body.removeChild(popup);
-            document.body.removeChild(overlay);
-            document.body.classList.remove("no-scroll");
+            // Hide the appointment selection content and show patient details form
+            popup.innerHTML = `
+                <span id='close-details' class="close-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="black">
+                        <path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/>
+                    </svg>
+                </span>
+                <h2 style="text-align: center; color: #0f346c; margin-bottom: 20px;">Patient Details</h2>
+                
+                <div style="padding: 20px;">
+                    <p style="text-align: center; margin-bottom: 20px; color: #666;">
+                        <strong>Appointment:</strong> ${selectedDoc.name} on ${selectedDate} at ${selectedTime}
+                    </p>
+                    
+                    <form id="patient-form" style="display: flex; flex-direction: column; gap: 15px;">
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Patient Name *</label>
+                            <input type="text" id="patient-name" required 
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Gender *</label>
+                            <select id="patient-gender" required 
+                                    style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Phone Number *</label>
+                            <input type="tel" id="patient-phone" required 
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;"
+                                   placeholder="Enter 10-digit phone number">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Age *</label>
+                            <input type="number" id="patient-age" required min="1" max="120"
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;"
+                                   placeholder="Enter age">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Blood Group</label>
+                            <select id="patient-blood-group" 
+                                    style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                                <option value="">Select Blood Group</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Address *</label>
+                            <textarea id="patient-address" required rows="3"
+                                      style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; resize: vertical;"
+                                      placeholder="Enter complete address"></textarea>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px; margin-top: 20px;">
+                            <button type="button" id="back-btn" 
+                                    style="flex: 1; padding: 12px; background-color: #ccc; border: none; color: #333; border-radius: 5px; font-size: 16px; cursor: pointer;">
+                                Back
+                            </button>
+                            <button type="submit" id="final-confirm-btn" 
+                                    style="flex: 2; padding: 12px; background-color: #0f346c; border: none; color: white; border-radius: 5px; font-size: 16px; cursor: pointer;">
+                                Confirm Booking
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `;
+
+            // Close button for patient details form
+            document.getElementById("close-details").addEventListener("click", closePopup);
+
+            // Back button - return to appointment selection
+            document.getElementById("back-btn").addEventListener("click", function() {
+                // Recreate the original appointment selection popup
+                location.reload(); // Simple way to reset, you can implement a more elegant solution
+            });
+
+            // Handle form submission
+            document.getElementById("patient-form").addEventListener("submit", function(e) {
+                e.preventDefault();
+                
+                // Get patient details
+                const patientName = document.getElementById("patient-name").value.trim();
+                const patientGender = document.getElementById("patient-gender").value;
+                const patientPhone = document.getElementById("patient-phone").value.trim();
+                const patientAge = document.getElementById("patient-age").value;
+                const patientBloodGroup = document.getElementById("patient-blood-group").value;
+                const patientAddress = document.getElementById("patient-address").value.trim();
+                
+                // Validate phone number
+                if (!/^\d{10}$/.test(patientPhone)) {
+                    alert("Please enter a valid 10-digit phone number!");
+                    return;
+                }
+                
+                // Create comprehensive appointment object with patient details
+                const appointment = {
+                    doctorName: selectedDoc.name,
+                    doctorDepartment: selectedDoc.dep,
+                    doctorImage: selectedDoc.image,
+                    doctorExperience: selectedDoc.experience,
+                    doctorLanguages: selectedDoc.languages,
+                    date: selectedDate,
+                    time: selectedTime,
+                    patientDetails: {
+                        name: patientName,
+                        gender: patientGender,
+                        phone: patientPhone,
+                        age: parseInt(patientAge),
+                        bloodGroup: patientBloodGroup,
+                        address: patientAddress
+                    },
+                    bookedAt: new Date().toISOString(),
+                    appointmentId: Date.now() + Math.random() // Simple unique ID
+                };
+                
+                // Store in local storage
+                let appointments = JSON.parse(localStorage.getItem('appointments')) || [];
+                appointments.push(appointment);
+                localStorage.setItem('appointments', JSON.stringify(appointments));
+                
+                // Show success message
+                alert(`Appointment successfully booked!\n\nPatient: ${patientName}\nDoctor: ${selectedDoc.name}\nDate: ${selectedDate}\nTime: ${selectedTime}`);
+                closePopup();
+            });
         });
     });
 });
 // the beolow code is used for the orthopedic department to generate the pop ups and bookng appointement
 const docCards7 = document.querySelectorAll('.d8');
-
 docCards7.forEach(card => {
-    card.addEventListener("click", () => {
-        const btn7 = card.querySelector('button');
-        const docId = btn7.getAttribute('id');
-        if (!docId) return;
+    card.addEventListener("click", function () {
+        const btn = this.querySelector("button");
+        if (!btn) return;
 
+        const docId = btn.getAttribute("id");
         const selectedDoc = doctors.find(doctor => doctor.id == docId);
         if (!selectedDoc) return;
 
+        // Generate next 4 days
         const dates = [];
         const today = new Date();
         for (let i = 0; i < 4; i++) {
@@ -1651,6 +2704,7 @@ docCards7.forEach(card => {
             dates.push(date.toDateString());
         }
 
+        // Available time slots
         const timeSlots = [
             "10:00 AM - 11:00 AM",
             "11:00 AM - 12:00 PM",
@@ -1661,15 +2715,16 @@ docCards7.forEach(card => {
         // Create overlay
         const overlay = document.createElement("div");
         overlay.classList.add("popup-overlay");
+        document.body.appendChild(overlay);
+        document.body.style.overflow = "hidden";
 
-        // Create popup
+        // Create the pop-up container
         const popup = document.createElement("div");
         popup.classList.add("popup");
-        popup.style.overflowY = "auto";
-          popup.style.scrollbarWidth = 'none'; // Hides scrollbar in Firefox
-        popup.style.msOverflowStyle = 'none'; // Hides scrollbar in IE/Edge
-        popup.style.WebkitOverflowScrolling = 'touch';  
-
+        popup.style.overflowY = "auto"; 
+        popup.style.scrollbarWidth = 'none';
+        popup.style.msOverflowStyle = 'none';
+        popup.style.WebkitOverflowScrolling = 'touch'
         popup.innerHTML = `
             <span id='close' class="close-btn">
                 <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="black">
@@ -1677,6 +2732,7 @@ docCards7.forEach(card => {
                 </svg>
             </span>
             <h3>${selectedDoc.dep}</h3>
+
             <div style='display: flex; margin-bottom: 10px;'>
                 <img src='${selectedDoc.image}' alt='Doctor Image' style='width: 260px; height: 260px; border-radius: 50%; object-fit: cover; margin-right: 10px; position:relative; top:-10px; left:2rem'>
                 <div style='width:60%; margin-left:5rem; border:1px solid white; text-align:center; margin-top:20px'>
@@ -1695,92 +2751,224 @@ docCards7.forEach(card => {
             <h3>Select a Time Slot:</h3>
             <div id="time-container" class="time-container"></div>
 
-            <button id="confirm-btn" class="confirm-btn" disabled>Confirm Appointment</button>
+            <button id="confirm-btn" class="confirm-btn">Confirm Appointment</button>
         `;
 
-        document.body.appendChild(overlay);
         document.body.appendChild(popup);
-        document.body.classList.add("no-scroll");
 
         let selectedDate = null;
         let selectedTime = null;
 
-        function updateTimeSlots() {
-            const timeContainer = document.getElementById("time-container");
-            timeContainer.innerHTML = "";
-            const now = new Date();
-            const currentHour = now.getHours();
-
-            timeSlots.forEach(slot => {
-                const [startTime] = slot.split(" - "); 
-                const [hour, minute] = startTime.split(":");
-                const isPM = startTime.includes("PM");
-                let slotHour = parseInt(hour);
-
-                if (isPM && slotHour !== 12) slotHour += 12;
-                if (!isPM && slotHour === 12) slotHour = 0;
-
-                const isPastSlot = selectedDate === today.toDateString() && slotHour <= currentHour;
-
-                const timeDiv = document.createElement("div");
-                timeDiv.classList.add("time-box");
-                timeDiv.textContent = slot;
-                if (isPastSlot) {
-                    timeDiv.classList.add("disabled");
-                    timeDiv.style.opacity = "0.5";
-                    timeDiv.style.pointerEvents = "none";
-                } else {
-                    timeDiv.addEventListener("click", function () {
-                        document.querySelectorAll(".time-box").forEach(t => t.classList.remove("active"));
-                        this.classList.add("active");
-                        selectedTime = this.textContent;
-                        document.getElementById("confirm-btn").disabled = false;
-                    });
-                }
-                timeContainer.appendChild(timeDiv);
-            });
-        }
-
+        // Handle date selection (unchanged)
         document.querySelectorAll(".date-box").forEach(dateDiv => {
             dateDiv.addEventListener("click", function () {
                 document.querySelectorAll(".date-box").forEach(d => d.classList.remove("active"));
                 this.classList.add("active");
                 selectedDate = this.getAttribute("data-date");
 
-                updateTimeSlots();
+                const timeContainer = document.getElementById("time-container");
+                timeContainer.innerHTML = "";
+
+                const isToday = (new Date(selectedDate).toDateString() === today.toDateString());
+                const currentHour = today.getHours();
+
+                timeSlots.forEach(slot => {
+                    const timeDiv = document.createElement("div");
+                    timeDiv.classList.add("time-box");
+                    timeDiv.textContent = slot;
+
+                    const [startHour] = slot.split(":")[0].split(" ");
+                    if (isToday && parseInt(startHour) <= currentHour) {
+                        timeDiv.classList.add("disabled");
+                        timeDiv.style.opacity = "0.5";
+                    } else {
+                        timeDiv.addEventListener("click", function () {
+                            document.querySelectorAll(".time-box").forEach(t => t.classList.remove("active"));
+                            this.classList.add("active");
+                            selectedTime = this.textContent;
+                        });
+                    }
+
+                    timeContainer.appendChild(timeDiv);
+                });
             });
         });
 
-        document.getElementById("confirm-btn").addEventListener("click", () => {
+        // Close popup function
+        function closePopup() {
+            popup.remove();
+            overlay.remove();
+            document.body.style.overflow = "";
+        }
+
+        // Close popup on clicking the close button
+        document.getElementById("close").addEventListener("click", closePopup);
+        overlay.addEventListener("click", closePopup);
+
+        // Modified confirm button - now shows patient details form
+        document.getElementById("confirm-btn").addEventListener("click", function () {
             if (!selectedDate || !selectedTime) {
-                alert("Please select both a date and time.");
+                alert("Please select a date and time slot!");
                 return;
             }
-            alert(`Appointment booked with ${selectedDoc.name} on ${selectedDate} at ${selectedTime}`);
-            document.body.removeChild(popup);
-            document.body.removeChild(overlay);
-            document.body.classList.remove("no-scroll");
-        });
 
-        document.getElementById('close').addEventListener("click", () => {
-            document.body.removeChild(popup);
-            document.body.removeChild(overlay);
-            document.body.classList.remove("no-scroll");
+            // Hide the appointment selection content and show patient details form
+            popup.innerHTML = `
+                <span id='close-details' class="close-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="black">
+                        <path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/>
+                    </svg>
+                </span>
+                <h2 style="text-align: center; color: #0f346c; margin-bottom: 20px;">Patient Details</h2>
+                
+                <div style="padding: 20px;">
+                    <p style="text-align: center; margin-bottom: 20px; color: #666;">
+                        <strong>Appointment:</strong> ${selectedDoc.name} on ${selectedDate} at ${selectedTime}
+                    </p>
+                    
+                    <form id="patient-form" style="display: flex; flex-direction: column; gap: 15px;">
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Patient Name *</label>
+                            <input type="text" id="patient-name" required 
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Gender *</label>
+                            <select id="patient-gender" required 
+                                    style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Phone Number *</label>
+                            <input type="tel" id="patient-phone" required 
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;"
+                                   placeholder="Enter 10-digit phone number">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Age *</label>
+                            <input type="number" id="patient-age" required min="1" max="120"
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;"
+                                   placeholder="Enter age">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Blood Group</label>
+                            <select id="patient-blood-group" 
+                                    style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                                <option value="">Select Blood Group</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Address *</label>
+                            <textarea id="patient-address" required rows="3"
+                                      style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; resize: vertical;"
+                                      placeholder="Enter complete address"></textarea>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px; margin-top: 20px;">
+                            <button type="button" id="back-btn" 
+                                    style="flex: 1; padding: 12px; background-color: #ccc; border: none; color: #333; border-radius: 5px; font-size: 16px; cursor: pointer;">
+                                Back
+                            </button>
+                            <button type="submit" id="final-confirm-btn" 
+                                    style="flex: 2; padding: 12px; background-color: #0f346c; border: none; color: white; border-radius: 5px; font-size: 16px; cursor: pointer;">
+                                Confirm Booking
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `;
+
+            // Close button for patient details form
+            document.getElementById("close-details").addEventListener("click", closePopup);
+
+            // Back button - return to appointment selection
+            document.getElementById("back-btn").addEventListener("click", function() {
+                // Recreate the original appointment selection popup
+                location.reload(); // Simple way to reset, you can implement a more elegant solution
+            });
+
+            // Handle form submission
+            document.getElementById("patient-form").addEventListener("submit", function(e) {
+                e.preventDefault();
+                
+                // Get patient details
+                const patientName = document.getElementById("patient-name").value.trim();
+                const patientGender = document.getElementById("patient-gender").value;
+                const patientPhone = document.getElementById("patient-phone").value.trim();
+                const patientAge = document.getElementById("patient-age").value;
+                const patientBloodGroup = document.getElementById("patient-blood-group").value;
+                const patientAddress = document.getElementById("patient-address").value.trim();
+                
+                // Validate phone number
+                if (!/^\d{10}$/.test(patientPhone)) {
+                    alert("Please enter a valid 10-digit phone number!");
+                    return;
+                }
+                
+                // Create comprehensive appointment object with patient details
+                const appointment = {
+                    doctorName: selectedDoc.name,
+                    doctorDepartment: selectedDoc.dep,
+                    doctorImage: selectedDoc.image,
+                    doctorExperience: selectedDoc.experience,
+                    doctorLanguages: selectedDoc.languages,
+                    date: selectedDate,
+                    time: selectedTime,
+                    patientDetails: {
+                        name: patientName,
+                        gender: patientGender,
+                        phone: patientPhone,
+                        age: parseInt(patientAge),
+                        bloodGroup: patientBloodGroup,
+                        address: patientAddress
+                    },
+                    bookedAt: new Date().toISOString(),
+                    appointmentId: Date.now() + Math.random() // Simple unique ID
+                };
+                
+                // Store in local storage
+                let appointments = JSON.parse(localStorage.getItem('appointments')) || [];
+                appointments.push(appointment);
+                localStorage.setItem('appointments', JSON.stringify(appointments));
+                
+                // Show success message
+                alert(`Appointment successfully booked!\n\nPatient: ${patientName}\nDoctor: ${selectedDoc.name}\nDate: ${selectedDate}\nTime: ${selectedTime}`);
+                closePopup();
+            });
         });
     });
 });
+
+
 // the below code is for the appointment booking and pop up creation in patient portal for pulmunology care department
 const docCards8 = document.querySelectorAll('.d9');
-
 docCards8.forEach(card => {
-    card.addEventListener("click", () => {
-        const btn8 = card.querySelector('button');
-        const docId = btn8.getAttribute('id');
-        if (!docId) return;
+    card.addEventListener("click", function () {
+        const btn = this.querySelector("button");
+        if (!btn) return;
 
+        const docId = btn.getAttribute("id");
         const selectedDoc = doctors.find(doctor => doctor.id == docId);
         if (!selectedDoc) return;
 
+        // Generate next 4 days
         const dates = [];
         const today = new Date();
         for (let i = 0; i < 4; i++) {
@@ -1789,6 +2977,7 @@ docCards8.forEach(card => {
             dates.push(date.toDateString());
         }
 
+        // Available time slots
         const timeSlots = [
             "10:00 AM - 11:00 AM",
             "11:00 AM - 12:00 PM",
@@ -1799,15 +2988,16 @@ docCards8.forEach(card => {
         // Create overlay
         const overlay = document.createElement("div");
         overlay.classList.add("popup-overlay");
+        document.body.appendChild(overlay);
+        document.body.style.overflow = "hidden";
 
-        // Create popup
+        // Create the pop-up container
         const popup = document.createElement("div");
         popup.classList.add("popup");
-        popup.style.overflowY = "auto";
-          popup.style.scrollbarWidth = 'none'; // Hides scrollbar in Firefox
-        popup.style.msOverflowStyle = 'none'; // Hides scrollbar in IE/Edge
-        popup.style.WebkitOverflowScrolling = 'touch';  
-
+        popup.style.overflowY = "auto"; 
+        popup.style.scrollbarWidth = 'none';
+        popup.style.msOverflowStyle = 'none';
+        popup.style.WebkitOverflowScrolling = 'touch'
         popup.innerHTML = `
             <span id='close' class="close-btn">
                 <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="black">
@@ -1815,6 +3005,7 @@ docCards8.forEach(card => {
                 </svg>
             </span>
             <h3>${selectedDoc.dep}</h3>
+
             <div style='display: flex; margin-bottom: 10px;'>
                 <img src='${selectedDoc.image}' alt='Doctor Image' style='width: 260px; height: 260px; border-radius: 50%; object-fit: cover; margin-right: 10px; position:relative; top:-10px; left:2rem'>
                 <div style='width:60%; margin-left:5rem; border:1px solid white; text-align:center; margin-top:20px'>
@@ -1833,92 +3024,223 @@ docCards8.forEach(card => {
             <h3>Select a Time Slot:</h3>
             <div id="time-container" class="time-container"></div>
 
-            <button id="confirm-btn" class="confirm-btn" disabled>Confirm Appointment</button>
+            <button id="confirm-btn" class="confirm-btn">Confirm Appointment</button>
         `;
 
-        document.body.appendChild(overlay);
         document.body.appendChild(popup);
-        document.body.classList.add("no-scroll");
 
         let selectedDate = null;
         let selectedTime = null;
 
-        function updateTimeSlots() {
-            const timeContainer = document.getElementById("time-container");
-            timeContainer.innerHTML = "";
-            const now = new Date();
-            const currentHour = now.getHours();
-
-            timeSlots.forEach(slot => {
-                const [startTime] = slot.split(" - "); 
-                const [hour, minute] = startTime.split(":");
-                const isPM = startTime.includes("PM");
-                let slotHour = parseInt(hour);
-
-                if (isPM && slotHour !== 12) slotHour += 12;
-                if (!isPM && slotHour === 12) slotHour = 0;
-
-                const isPastSlot = selectedDate === today.toDateString() && slotHour <= currentHour;
-
-                const timeDiv = document.createElement("div");
-                timeDiv.classList.add("time-box");
-                timeDiv.textContent = slot;
-                if (isPastSlot) {
-                    timeDiv.classList.add("disabled");
-                    timeDiv.style.opacity = "0.5";
-                    timeDiv.style.pointerEvents = "none";
-                } else {
-                    timeDiv.addEventListener("click", function () {
-                        document.querySelectorAll(".time-box").forEach(t => t.classList.remove("active"));
-                        this.classList.add("active");
-                        selectedTime = this.textContent;
-                        document.getElementById("confirm-btn").disabled = false;
-                    });
-                }
-                timeContainer.appendChild(timeDiv);
-            });
-        }
-
+        // Handle date selection (unchanged)
         document.querySelectorAll(".date-box").forEach(dateDiv => {
             dateDiv.addEventListener("click", function () {
                 document.querySelectorAll(".date-box").forEach(d => d.classList.remove("active"));
                 this.classList.add("active");
                 selectedDate = this.getAttribute("data-date");
 
-                updateTimeSlots();
+                const timeContainer = document.getElementById("time-container");
+                timeContainer.innerHTML = "";
+
+                const isToday = (new Date(selectedDate).toDateString() === today.toDateString());
+                const currentHour = today.getHours();
+
+                timeSlots.forEach(slot => {
+                    const timeDiv = document.createElement("div");
+                    timeDiv.classList.add("time-box");
+                    timeDiv.textContent = slot;
+
+                    const [startHour] = slot.split(":")[0].split(" ");
+                    if (isToday && parseInt(startHour) <= currentHour) {
+                        timeDiv.classList.add("disabled");
+                        timeDiv.style.opacity = "0.5";
+                    } else {
+                        timeDiv.addEventListener("click", function () {
+                            document.querySelectorAll(".time-box").forEach(t => t.classList.remove("active"));
+                            this.classList.add("active");
+                            selectedTime = this.textContent;
+                        });
+                    }
+
+                    timeContainer.appendChild(timeDiv);
+                });
             });
         });
 
-        document.getElementById("confirm-btn").addEventListener("click", () => {
+        // Close popup function
+        function closePopup() {
+            popup.remove();
+            overlay.remove();
+            document.body.style.overflow = "";
+        }
+
+        // Close popup on clicking the close button
+        document.getElementById("close").addEventListener("click", closePopup);
+        overlay.addEventListener("click", closePopup);
+
+        // Modified confirm button - now shows patient details form
+        document.getElementById("confirm-btn").addEventListener("click", function () {
             if (!selectedDate || !selectedTime) {
-                alert("Please select both a date and time.");
+                alert("Please select a date and time slot!");
                 return;
             }
-            alert(`Appointment booked with ${selectedDoc.name} on ${selectedDate} at ${selectedTime}`);
-            document.body.removeChild(popup);
-            document.body.removeChild(overlay);
-            document.body.classList.remove("no-scroll");
-        });
 
-        document.getElementById('close').addEventListener("click", () => {
-            document.body.removeChild(popup);
-            document.body.removeChild(overlay);
-            document.body.classList.remove("no-scroll");
+            // Hide the appointment selection content and show patient details form
+            popup.innerHTML = `
+                <span id='close-details' class="close-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="black">
+                        <path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/>
+                    </svg>
+                </span>
+                <h2 style="text-align: center; color: #0f346c; margin-bottom: 20px;">Patient Details</h2>
+                
+                <div style="padding: 20px;">
+                    <p style="text-align: center; margin-bottom: 20px; color: #666;">
+                        <strong>Appointment:</strong> ${selectedDoc.name} on ${selectedDate} at ${selectedTime}
+                    </p>
+                    
+                    <form id="patient-form" style="display: flex; flex-direction: column; gap: 15px;">
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Patient Name *</label>
+                            <input type="text" id="patient-name" required 
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Gender *</label>
+                            <select id="patient-gender" required 
+                                    style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Phone Number *</label>
+                            <input type="tel" id="patient-phone" required 
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;"
+                                   placeholder="Enter 10-digit phone number">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Age *</label>
+                            <input type="number" id="patient-age" required min="1" max="120"
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;"
+                                   placeholder="Enter age">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Blood Group</label>
+                            <select id="patient-blood-group" 
+                                    style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                                <option value="">Select Blood Group</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Address *</label>
+                            <textarea id="patient-address" required rows="3"
+                                      style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; resize: vertical;"
+                                      placeholder="Enter complete address"></textarea>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px; margin-top: 20px;">
+                            <button type="button" id="back-btn" 
+                                    style="flex: 1; padding: 12px; background-color: #ccc; border: none; color: #333; border-radius: 5px; font-size: 16px; cursor: pointer;">
+                                Back
+                            </button>
+                            <button type="submit" id="final-confirm-btn" 
+                                    style="flex: 2; padding: 12px; background-color: #0f346c; border: none; color: white; border-radius: 5px; font-size: 16px; cursor: pointer;">
+                                Confirm Booking
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `;
+
+            // Close button for patient details form
+            document.getElementById("close-details").addEventListener("click", closePopup);
+
+            // Back button - return to appointment selection
+            document.getElementById("back-btn").addEventListener("click", function() {
+                // Recreate the original appointment selection popup
+                location.reload(); // Simple way to reset, you can implement a more elegant solution
+            });
+
+            // Handle form submission
+            document.getElementById("patient-form").addEventListener("submit", function(e) {
+                e.preventDefault();
+                
+                // Get patient details
+                const patientName = document.getElementById("patient-name").value.trim();
+                const patientGender = document.getElementById("patient-gender").value;
+                const patientPhone = document.getElementById("patient-phone").value.trim();
+                const patientAge = document.getElementById("patient-age").value;
+                const patientBloodGroup = document.getElementById("patient-blood-group").value;
+                const patientAddress = document.getElementById("patient-address").value.trim();
+                
+                // Validate phone number
+                if (!/^\d{10}$/.test(patientPhone)) {
+                    alert("Please enter a valid 10-digit phone number!");
+                    return;
+                }
+                
+                // Create comprehensive appointment object with patient details
+                const appointment = {
+                    doctorName: selectedDoc.name,
+                    doctorDepartment: selectedDoc.dep,
+                    doctorImage: selectedDoc.image,
+                    doctorExperience: selectedDoc.experience,
+                    doctorLanguages: selectedDoc.languages,
+                    date: selectedDate,
+                    time: selectedTime,
+                    patientDetails: {
+                        name: patientName,
+                        gender: patientGender,
+                        phone: patientPhone,
+                        age: parseInt(patientAge),
+                        bloodGroup: patientBloodGroup,
+                        address: patientAddress
+                    },
+                    bookedAt: new Date().toISOString(),
+                    appointmentId: Date.now() + Math.random() // Simple unique ID
+                };
+                
+                // Store in local storage
+                let appointments = JSON.parse(localStorage.getItem('appointments')) || [];
+                appointments.push(appointment);
+                localStorage.setItem('appointments', JSON.stringify(appointments));
+                
+                // Show success message
+                alert(`Appointment successfully booked!\n\nPatient: ${patientName}\nDoctor: ${selectedDoc.name}\nDate: ${selectedDate}\nTime: ${selectedTime}`);
+                closePopup();
+            });
         });
     });
 });
+
 // the below code is for the appointment booking and pop up creation in patient portal for prediatic care department
 const docCards9 = document.querySelectorAll('.d10');
-
 docCards9.forEach(card => {
-    card.addEventListener("click", () => {
-        const btn8 = card.querySelector('button');
-        const docId = btn8.getAttribute('id');
-        if (!docId) return;
+    card.addEventListener("click", function () {
+        const btn = this.querySelector("button");
+        if (!btn) return;
 
+        const docId = btn.getAttribute("id");
         const selectedDoc = doctors.find(doctor => doctor.id == docId);
         if (!selectedDoc) return;
 
+        // Generate next 4 days
         const dates = [];
         const today = new Date();
         for (let i = 0; i < 4; i++) {
@@ -1927,6 +3249,7 @@ docCards9.forEach(card => {
             dates.push(date.toDateString());
         }
 
+        // Available time slots
         const timeSlots = [
             "10:00 AM - 11:00 AM",
             "11:00 AM - 12:00 PM",
@@ -1937,15 +3260,16 @@ docCards9.forEach(card => {
         // Create overlay
         const overlay = document.createElement("div");
         overlay.classList.add("popup-overlay");
+        document.body.appendChild(overlay);
+        document.body.style.overflow = "hidden";
 
-        // Create popup
+        // Create the pop-up container
         const popup = document.createElement("div");
         popup.classList.add("popup");
-        popup.style.overflowY = "auto";
-          popup.style.scrollbarWidth = 'none'; // Hides scrollbar in Firefox
-        popup.style.msOverflowStyle = 'none'; // Hides scrollbar in IE/Edge
-        popup.style.WebkitOverflowScrolling = 'touch';  
-
+        popup.style.overflowY = "auto"; 
+        popup.style.scrollbarWidth = 'none';
+        popup.style.msOverflowStyle = 'none';
+        popup.style.WebkitOverflowScrolling = 'touch'
         popup.innerHTML = `
             <span id='close' class="close-btn">
                 <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="black">
@@ -1953,6 +3277,7 @@ docCards9.forEach(card => {
                 </svg>
             </span>
             <h3>${selectedDoc.dep}</h3>
+
             <div style='display: flex; margin-bottom: 10px;'>
                 <img src='${selectedDoc.image}' alt='Doctor Image' style='width: 260px; height: 260px; border-radius: 50%; object-fit: cover; margin-right: 10px; position:relative; top:-10px; left:2rem'>
                 <div style='width:60%; margin-left:5rem; border:1px solid white; text-align:center; margin-top:20px'>
@@ -1971,93 +3296,223 @@ docCards9.forEach(card => {
             <h3>Select a Time Slot:</h3>
             <div id="time-container" class="time-container"></div>
 
-            <button id="confirm-btn" class="confirm-btn" disabled>Confirm Appointment</button>
+            <button id="confirm-btn" class="confirm-btn">Confirm Appointment</button>
         `;
 
-        document.body.appendChild(overlay);
         document.body.appendChild(popup);
-        document.body.classList.add("no-scroll");
 
         let selectedDate = null;
         let selectedTime = null;
 
-        function updateTimeSlots() {
-            const timeContainer = document.getElementById("time-container");
-            timeContainer.innerHTML = "";
-            const now = new Date();
-            const currentHour = now.getHours();
-
-            timeSlots.forEach(slot => {
-                const [startTime] = slot.split(" - "); 
-                const [hour, minute] = startTime.split(":");
-                const isPM = startTime.includes("PM");
-                let slotHour = parseInt(hour);
-
-                if (isPM && slotHour !== 12) slotHour += 12;
-                if (!isPM && slotHour === 12) slotHour = 0;
-
-                const isPastSlot = selectedDate === today.toDateString() && slotHour <= currentHour;
-
-                const timeDiv = document.createElement("div");
-                timeDiv.classList.add("time-box");
-                timeDiv.textContent = slot;
-                if (isPastSlot) {
-                    timeDiv.classList.add("disabled");
-                    timeDiv.style.opacity = "0.5";
-                    timeDiv.style.pointerEvents = "none";
-                } else {
-                    timeDiv.addEventListener("click", function () {
-                        document.querySelectorAll(".time-box").forEach(t => t.classList.remove("active"));
-                        this.classList.add("active");
-                        selectedTime = this.textContent;
-                        document.getElementById("confirm-btn").disabled = false;
-                    });
-                }
-                timeContainer.appendChild(timeDiv);
-            });
-        }
-
+        // Handle date selection (unchanged)
         document.querySelectorAll(".date-box").forEach(dateDiv => {
             dateDiv.addEventListener("click", function () {
                 document.querySelectorAll(".date-box").forEach(d => d.classList.remove("active"));
                 this.classList.add("active");
                 selectedDate = this.getAttribute("data-date");
 
-                updateTimeSlots();
+                const timeContainer = document.getElementById("time-container");
+                timeContainer.innerHTML = "";
+
+                const isToday = (new Date(selectedDate).toDateString() === today.toDateString());
+                const currentHour = today.getHours();
+
+                timeSlots.forEach(slot => {
+                    const timeDiv = document.createElement("div");
+                    timeDiv.classList.add("time-box");
+                    timeDiv.textContent = slot;
+
+                    const [startHour] = slot.split(":")[0].split(" ");
+                    if (isToday && parseInt(startHour) <= currentHour) {
+                        timeDiv.classList.add("disabled");
+                        timeDiv.style.opacity = "0.5";
+                    } else {
+                        timeDiv.addEventListener("click", function () {
+                            document.querySelectorAll(".time-box").forEach(t => t.classList.remove("active"));
+                            this.classList.add("active");
+                            selectedTime = this.textContent;
+                        });
+                    }
+
+                    timeContainer.appendChild(timeDiv);
+                });
             });
         });
 
-        document.getElementById("confirm-btn").addEventListener("click", () => {
+        // Close popup function
+        function closePopup() {
+            popup.remove();
+            overlay.remove();
+            document.body.style.overflow = "";
+        }
+
+        // Close popup on clicking the close button
+        document.getElementById("close").addEventListener("click", closePopup);
+        overlay.addEventListener("click", closePopup);
+
+        // Modified confirm button - now shows patient details form
+        document.getElementById("confirm-btn").addEventListener("click", function () {
             if (!selectedDate || !selectedTime) {
-                alert("Please select both a date and time.");
+                alert("Please select a date and time slot!");
                 return;
             }
-            alert(`Appointment booked with ${selectedDoc.name} on ${selectedDate} at ${selectedTime}`);
-            document.body.removeChild(popup);
-            document.body.removeChild(overlay);
-            document.body.classList.remove("no-scroll");
-        });
 
-        document.getElementById('close').addEventListener("click", () => {
-            document.body.removeChild(popup);
-            document.body.removeChild(overlay);
-            document.body.classList.remove("no-scroll");
+            // Hide the appointment selection content and show patient details form
+            popup.innerHTML = `
+                <span id='close-details' class="close-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="black">
+                        <path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/>
+                    </svg>
+                </span>
+                <h2 style="text-align: center; color: #0f346c; margin-bottom: 20px;">Patient Details</h2>
+                
+                <div style="padding: 20px;">
+                    <p style="text-align: center; margin-bottom: 20px; color: #666;">
+                        <strong>Appointment:</strong> ${selectedDoc.name} on ${selectedDate} at ${selectedTime}
+                    </p>
+                    
+                    <form id="patient-form" style="display: flex; flex-direction: column; gap: 15px;">
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Patient Name *</label>
+                            <input type="text" id="patient-name" required 
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Gender *</label>
+                            <select id="patient-gender" required 
+                                    style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Phone Number *</label>
+                            <input type="tel" id="patient-phone" required 
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;"
+                                   placeholder="Enter 10-digit phone number">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Age *</label>
+                            <input type="number" id="patient-age" required min="1" max="120"
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;"
+                                   placeholder="Enter age">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Blood Group</label>
+                            <select id="patient-blood-group" 
+                                    style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                                <option value="">Select Blood Group</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Address *</label>
+                            <textarea id="patient-address" required rows="3"
+                                      style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; resize: vertical;"
+                                      placeholder="Enter complete address"></textarea>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px; margin-top: 20px;">
+                            <button type="button" id="back-btn" 
+                                    style="flex: 1; padding: 12px; background-color: #ccc; border: none; color: #333; border-radius: 5px; font-size: 16px; cursor: pointer;">
+                                Back
+                            </button>
+                            <button type="submit" id="final-confirm-btn" 
+                                    style="flex: 2; padding: 12px; background-color: #0f346c; border: none; color: white; border-radius: 5px; font-size: 16px; cursor: pointer;">
+                                Confirm Booking
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `;
+
+            // Close button for patient details form
+            document.getElementById("close-details").addEventListener("click", closePopup);
+
+            // Back button - return to appointment selection
+            document.getElementById("back-btn").addEventListener("click", function() {
+                // Recreate the original appointment selection popup
+                location.reload(); // Simple way to reset, you can implement a more elegant solution
+            });
+
+            // Handle form submission
+            document.getElementById("patient-form").addEventListener("submit", function(e) {
+                e.preventDefault();
+                
+                // Get patient details
+                const patientName = document.getElementById("patient-name").value.trim();
+                const patientGender = document.getElementById("patient-gender").value;
+                const patientPhone = document.getElementById("patient-phone").value.trim();
+                const patientAge = document.getElementById("patient-age").value;
+                const patientBloodGroup = document.getElementById("patient-blood-group").value;
+                const patientAddress = document.getElementById("patient-address").value.trim();
+                
+                // Validate phone number
+                if (!/^\d{10}$/.test(patientPhone)) {
+                    alert("Please enter a valid 10-digit phone number!");
+                    return;
+                }
+                
+                // Create comprehensive appointment object with patient details
+                const appointment = {
+                    doctorName: selectedDoc.name,
+                    doctorDepartment: selectedDoc.dep,
+                    doctorImage: selectedDoc.image,
+                    doctorExperience: selectedDoc.experience,
+                    doctorLanguages: selectedDoc.languages,
+                    date: selectedDate,
+                    time: selectedTime,
+                    patientDetails: {
+                        name: patientName,
+                        gender: patientGender,
+                        phone: patientPhone,
+                        age: parseInt(patientAge),
+                        bloodGroup: patientBloodGroup,
+                        address: patientAddress
+                    },
+                    bookedAt: new Date().toISOString(),
+                    appointmentId: Date.now() + Math.random() // Simple unique ID
+                };
+                
+                // Store in local storage
+                let appointments = JSON.parse(localStorage.getItem('appointments')) || [];
+                appointments.push(appointment);
+                localStorage.setItem('appointments', JSON.stringify(appointments));
+                
+                // Show success message
+                alert(`Appointment successfully booked!\n\nPatient: ${patientName}\nDoctor: ${selectedDoc.name}\nDate: ${selectedDate}\nTime: ${selectedTime}`);
+                closePopup();
+            });
         });
     });
 });
 
 // the below code is for the appointment booking and pop up creation in patient portal for neuroscience department
 const docCards10 = document.querySelectorAll('.d11');
-
 docCards10.forEach(card => {
-    card.addEventListener("click", () => {
-        const btn9 = card.querySelector('button');
-        const docId = btn9.getAttribute('id');
-        if (!docId) return;
+    card.addEventListener("click", function () {
+        const btn = this.querySelector("button");
+        if (!btn) return;
 
+        const docId = btn.getAttribute("id");
         const selectedDoc = doctors.find(doctor => doctor.id == docId);
         if (!selectedDoc) return;
 
+        // Generate next 4 days
         const dates = [];
         const today = new Date();
         for (let i = 0; i < 4; i++) {
@@ -2066,6 +3521,7 @@ docCards10.forEach(card => {
             dates.push(date.toDateString());
         }
 
+        // Available time slots
         const timeSlots = [
             "10:00 AM - 11:00 AM",
             "11:00 AM - 12:00 PM",
@@ -2076,15 +3532,16 @@ docCards10.forEach(card => {
         // Create overlay
         const overlay = document.createElement("div");
         overlay.classList.add("popup-overlay");
+        document.body.appendChild(overlay);
+        document.body.style.overflow = "hidden";
 
-        // Create popup
+        // Create the pop-up container
         const popup = document.createElement("div");
         popup.classList.add("popup");
-        popup.style.overflowY = "auto";
-          popup.style.scrollbarWidth = 'none'; // Hides scrollbar in Firefox
-        popup.style.msOverflowStyle = 'none'; // Hides scrollbar in IE/Edge
-        popup.style.WebkitOverflowScrolling = 'touch';  
-
+        popup.style.overflowY = "auto"; 
+        popup.style.scrollbarWidth = 'none';
+        popup.style.msOverflowStyle = 'none';
+        popup.style.WebkitOverflowScrolling = 'touch'
         popup.innerHTML = `
             <span id='close' class="close-btn">
                 <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="black">
@@ -2092,6 +3549,7 @@ docCards10.forEach(card => {
                 </svg>
             </span>
             <h3>${selectedDoc.dep}</h3>
+
             <div style='display: flex; margin-bottom: 10px;'>
                 <img src='${selectedDoc.image}' alt='Doctor Image' style='width: 260px; height: 260px; border-radius: 50%; object-fit: cover; margin-right: 10px; position:relative; top:-10px; left:2rem'>
                 <div style='width:60%; margin-left:5rem; border:1px solid white; text-align:center; margin-top:20px'>
@@ -2110,93 +3568,223 @@ docCards10.forEach(card => {
             <h3>Select a Time Slot:</h3>
             <div id="time-container" class="time-container"></div>
 
-            <button id="confirm-btn" class="confirm-btn" disabled>Confirm Appointment</button>
+            <button id="confirm-btn" class="confirm-btn">Confirm Appointment</button>
         `;
 
-        document.body.appendChild(overlay);
         document.body.appendChild(popup);
-        document.body.classList.add("no-scroll");
 
         let selectedDate = null;
         let selectedTime = null;
 
-        function updateTimeSlots() {
-            const timeContainer = document.getElementById("time-container");
-            timeContainer.innerHTML = "";
-            const now = new Date();
-            const currentHour = now.getHours();
-
-            timeSlots.forEach(slot => {
-                const [startTime] = slot.split(" - "); 
-                const [hour, minute] = startTime.split(":");
-                const isPM = startTime.includes("PM");
-                let slotHour = parseInt(hour);
-
-                if (isPM && slotHour !== 12) slotHour += 12;
-                if (!isPM && slotHour === 12) slotHour = 0;
-
-                const isPastSlot = selectedDate === today.toDateString() && slotHour <= currentHour;
-
-                const timeDiv = document.createElement("div");
-                timeDiv.classList.add("time-box");
-                timeDiv.textContent = slot;
-                if (isPastSlot) {
-                    timeDiv.classList.add("disabled");
-                    timeDiv.style.opacity = "0.5";
-                    timeDiv.style.pointerEvents = "none";
-                } else {
-                    timeDiv.addEventListener("click", function () {
-                        document.querySelectorAll(".time-box").forEach(t => t.classList.remove("active"));
-                        this.classList.add("active");
-                        selectedTime = this.textContent;
-                        document.getElementById("confirm-btn").disabled = false;
-                    });
-                }
-                timeContainer.appendChild(timeDiv);
-            });
-        }
-
+        // Handle date selection (unchanged)
         document.querySelectorAll(".date-box").forEach(dateDiv => {
             dateDiv.addEventListener("click", function () {
                 document.querySelectorAll(".date-box").forEach(d => d.classList.remove("active"));
                 this.classList.add("active");
                 selectedDate = this.getAttribute("data-date");
 
-                updateTimeSlots();
+                const timeContainer = document.getElementById("time-container");
+                timeContainer.innerHTML = "";
+
+                const isToday = (new Date(selectedDate).toDateString() === today.toDateString());
+                const currentHour = today.getHours();
+
+                timeSlots.forEach(slot => {
+                    const timeDiv = document.createElement("div");
+                    timeDiv.classList.add("time-box");
+                    timeDiv.textContent = slot;
+
+                    const [startHour] = slot.split(":")[0].split(" ");
+                    if (isToday && parseInt(startHour) <= currentHour) {
+                        timeDiv.classList.add("disabled");
+                        timeDiv.style.opacity = "0.5";
+                    } else {
+                        timeDiv.addEventListener("click", function () {
+                            document.querySelectorAll(".time-box").forEach(t => t.classList.remove("active"));
+                            this.classList.add("active");
+                            selectedTime = this.textContent;
+                        });
+                    }
+
+                    timeContainer.appendChild(timeDiv);
+                });
             });
         });
 
-        document.getElementById("confirm-btn").addEventListener("click", () => {
+        // Close popup function
+        function closePopup() {
+            popup.remove();
+            overlay.remove();
+            document.body.style.overflow = "";
+        }
+
+        // Close popup on clicking the close button
+        document.getElementById("close").addEventListener("click", closePopup);
+        overlay.addEventListener("click", closePopup);
+
+        // Modified confirm button - now shows patient details form
+        document.getElementById("confirm-btn").addEventListener("click", function () {
             if (!selectedDate || !selectedTime) {
-                alert("Please select both a date and time.");
+                alert("Please select a date and time slot!");
                 return;
             }
-            alert(`Appointment booked with ${selectedDoc.name} on ${selectedDate} at ${selectedTime}`);
-            document.body.removeChild(popup);
-            document.body.removeChild(overlay);
-            document.body.classList.remove("no-scroll");
-        });
 
-        document.getElementById('close').addEventListener("click", () => {
-            document.body.removeChild(popup);
-            document.body.removeChild(overlay);
-            document.body.classList.remove("no-scroll");
+            // Hide the appointment selection content and show patient details form
+            popup.innerHTML = `
+                <span id='close-details' class="close-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="black">
+                        <path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/>
+                    </svg>
+                </span>
+                <h2 style="text-align: center; color: #0f346c; margin-bottom: 20px;">Patient Details</h2>
+                
+                <div style="padding: 20px;">
+                    <p style="text-align: center; margin-bottom: 20px; color: #666;">
+                        <strong>Appointment:</strong> ${selectedDoc.name} on ${selectedDate} at ${selectedTime}
+                    </p>
+                    
+                    <form id="patient-form" style="display: flex; flex-direction: column; gap: 15px;">
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Patient Name *</label>
+                            <input type="text" id="patient-name" required 
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Gender *</label>
+                            <select id="patient-gender" required 
+                                    style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Phone Number *</label>
+                            <input type="tel" id="patient-phone" required 
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;"
+                                   placeholder="Enter 10-digit phone number">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Age *</label>
+                            <input type="number" id="patient-age" required min="1" max="120"
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;"
+                                   placeholder="Enter age">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Blood Group</label>
+                            <select id="patient-blood-group" 
+                                    style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                                <option value="">Select Blood Group</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Address *</label>
+                            <textarea id="patient-address" required rows="3"
+                                      style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; resize: vertical;"
+                                      placeholder="Enter complete address"></textarea>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px; margin-top: 20px;">
+                            <button type="button" id="back-btn" 
+                                    style="flex: 1; padding: 12px; background-color: #ccc; border: none; color: #333; border-radius: 5px; font-size: 16px; cursor: pointer;">
+                                Back
+                            </button>
+                            <button type="submit" id="final-confirm-btn" 
+                                    style="flex: 2; padding: 12px; background-color: #0f346c; border: none; color: white; border-radius: 5px; font-size: 16px; cursor: pointer;">
+                                Confirm Booking
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `;
+
+            // Close button for patient details form
+            document.getElementById("close-details").addEventListener("click", closePopup);
+
+            // Back button - return to appointment selection
+            document.getElementById("back-btn").addEventListener("click", function() {
+                // Recreate the original appointment selection popup
+                location.reload(); // Simple way to reset, you can implement a more elegant solution
+            });
+
+            // Handle form submission
+            document.getElementById("patient-form").addEventListener("submit", function(e) {
+                e.preventDefault();
+                
+                // Get patient details
+                const patientName = document.getElementById("patient-name").value.trim();
+                const patientGender = document.getElementById("patient-gender").value;
+                const patientPhone = document.getElementById("patient-phone").value.trim();
+                const patientAge = document.getElementById("patient-age").value;
+                const patientBloodGroup = document.getElementById("patient-blood-group").value;
+                const patientAddress = document.getElementById("patient-address").value.trim();
+                
+                // Validate phone number
+                if (!/^\d{10}$/.test(patientPhone)) {
+                    alert("Please enter a valid 10-digit phone number!");
+                    return;
+                }
+                
+                // Create comprehensive appointment object with patient details
+                const appointment = {
+                    doctorName: selectedDoc.name,
+                    doctorDepartment: selectedDoc.dep,
+                    doctorImage: selectedDoc.image,
+                    doctorExperience: selectedDoc.experience,
+                    doctorLanguages: selectedDoc.languages,
+                    date: selectedDate,
+                    time: selectedTime,
+                    patientDetails: {
+                        name: patientName,
+                        gender: patientGender,
+                        phone: patientPhone,
+                        age: parseInt(patientAge),
+                        bloodGroup: patientBloodGroup,
+                        address: patientAddress
+                    },
+                    bookedAt: new Date().toISOString(),
+                    appointmentId: Date.now() + Math.random() // Simple unique ID
+                };
+                
+                // Store in local storage
+                let appointments = JSON.parse(localStorage.getItem('appointments')) || [];
+                appointments.push(appointment);
+                localStorage.setItem('appointments', JSON.stringify(appointments));
+                
+                // Show success message
+                alert(`Appointment successfully booked!\n\nPatient: ${patientName}\nDoctor: ${selectedDoc.name}\nDate: ${selectedDate}\nTime: ${selectedTime}`);
+                closePopup();
+            });
         });
     });
 });
 
 // the below code is for the appointment booking and pop up creation in patient portal fo rneurology department
 const docCards11 = document.querySelectorAll('.d12');
-
 docCards11.forEach(card => {
-    card.addEventListener("click", () => {
-        const btn10 = card.querySelector('button');
-        const docId = btn10.getAttribute('id');
-        if (!docId) return;
+    card.addEventListener("click", function () {
+        const btn = this.querySelector("button");
+        if (!btn) return;
 
+        const docId = btn.getAttribute("id");
         const selectedDoc = doctors.find(doctor => doctor.id == docId);
         if (!selectedDoc) return;
 
+        // Generate next 4 days
         const dates = [];
         const today = new Date();
         for (let i = 0; i < 4; i++) {
@@ -2205,6 +3793,7 @@ docCards11.forEach(card => {
             dates.push(date.toDateString());
         }
 
+        // Available time slots
         const timeSlots = [
             "10:00 AM - 11:00 AM",
             "11:00 AM - 12:00 PM",
@@ -2215,15 +3804,16 @@ docCards11.forEach(card => {
         // Create overlay
         const overlay = document.createElement("div");
         overlay.classList.add("popup-overlay");
+        document.body.appendChild(overlay);
+        document.body.style.overflow = "hidden";
 
-        // Create popup
+        // Create the pop-up container
         const popup = document.createElement("div");
         popup.classList.add("popup");
-        popup.style.overflowY = "auto";
-          popup.style.scrollbarWidth = 'none'; // Hides scrollbar in Firefox
-        popup.style.msOverflowStyle = 'none'; // Hides scrollbar in IE/Edge
-        popup.style.WebkitOverflowScrolling = 'touch';  
-
+        popup.style.overflowY = "auto"; 
+        popup.style.scrollbarWidth = 'none';
+        popup.style.msOverflowStyle = 'none';
+        popup.style.WebkitOverflowScrolling = 'touch'
         popup.innerHTML = `
             <span id='close' class="close-btn">
                 <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="black">
@@ -2231,6 +3821,7 @@ docCards11.forEach(card => {
                 </svg>
             </span>
             <h3>${selectedDoc.dep}</h3>
+
             <div style='display: flex; margin-bottom: 10px;'>
                 <img src='${selectedDoc.image}' alt='Doctor Image' style='width: 260px; height: 260px; border-radius: 50%; object-fit: cover; margin-right: 10px; position:relative; top:-10px; left:2rem'>
                 <div style='width:60%; margin-left:5rem; border:1px solid white; text-align:center; margin-top:20px'>
@@ -2249,77 +3840,207 @@ docCards11.forEach(card => {
             <h3>Select a Time Slot:</h3>
             <div id="time-container" class="time-container"></div>
 
-            <button id="confirm-btn" class="confirm-btn" disabled>Confirm Appointment</button>
+            <button id="confirm-btn" class="confirm-btn">Confirm Appointment</button>
         `;
 
-        document.body.appendChild(overlay);
         document.body.appendChild(popup);
-        document.body.classList.add("no-scroll");
 
         let selectedDate = null;
         let selectedTime = null;
 
-        function updateTimeSlots() {
-            const timeContainer = document.getElementById("time-container");
-            timeContainer.innerHTML = "";
-            const now = new Date();
-            const currentHour = now.getHours();
-
-            timeSlots.forEach(slot => {
-                const [startTime] = slot.split(" - "); 
-                const [hour, minute] = startTime.split(":");
-                const isPM = startTime.includes("PM");
-                let slotHour = parseInt(hour);
-
-                if (isPM && slotHour !== 12) slotHour += 12;
-                if (!isPM && slotHour === 12) slotHour = 0;
-
-                const isPastSlot = selectedDate === today.toDateString() && slotHour <= currentHour;
-
-                const timeDiv = document.createElement("div");
-                timeDiv.classList.add("time-box");
-                timeDiv.textContent = slot;
-                if (isPastSlot) {
-                    timeDiv.classList.add("disabled");
-                    timeDiv.style.opacity = "0.5";
-                    timeDiv.style.pointerEvents = "none";
-                } else {
-                    timeDiv.addEventListener("click", function () {
-                        document.querySelectorAll(".time-box").forEach(t => t.classList.remove("active"));
-                        this.classList.add("active");
-                        selectedTime = this.textContent;
-                        document.getElementById("confirm-btn").disabled = false;
-                    });
-                }
-                timeContainer.appendChild(timeDiv);
-            });
-        }
-
+        // Handle date selection (unchanged)
         document.querySelectorAll(".date-box").forEach(dateDiv => {
             dateDiv.addEventListener("click", function () {
                 document.querySelectorAll(".date-box").forEach(d => d.classList.remove("active"));
                 this.classList.add("active");
                 selectedDate = this.getAttribute("data-date");
 
-                updateTimeSlots();
+                const timeContainer = document.getElementById("time-container");
+                timeContainer.innerHTML = "";
+
+                const isToday = (new Date(selectedDate).toDateString() === today.toDateString());
+                const currentHour = today.getHours();
+
+                timeSlots.forEach(slot => {
+                    const timeDiv = document.createElement("div");
+                    timeDiv.classList.add("time-box");
+                    timeDiv.textContent = slot;
+
+                    const [startHour] = slot.split(":")[0].split(" ");
+                    if (isToday && parseInt(startHour) <= currentHour) {
+                        timeDiv.classList.add("disabled");
+                        timeDiv.style.opacity = "0.5";
+                    } else {
+                        timeDiv.addEventListener("click", function () {
+                            document.querySelectorAll(".time-box").forEach(t => t.classList.remove("active"));
+                            this.classList.add("active");
+                            selectedTime = this.textContent;
+                        });
+                    }
+
+                    timeContainer.appendChild(timeDiv);
+                });
             });
         });
 
-        document.getElementById("confirm-btn").addEventListener("click", () => {
+        // Close popup function
+        function closePopup() {
+            popup.remove();
+            overlay.remove();
+            document.body.style.overflow = "";
+        }
+
+        // Close popup on clicking the close button
+        document.getElementById("close").addEventListener("click", closePopup);
+        overlay.addEventListener("click", closePopup);
+
+        // Modified confirm button - now shows patient details form
+        document.getElementById("confirm-btn").addEventListener("click", function () {
             if (!selectedDate || !selectedTime) {
-                alert("Please select both a date and time.");
+                alert("Please select a date and time slot!");
                 return;
             }
-            alert(`Appointment booked with ${selectedDoc.name} on ${selectedDate} at ${selectedTime}`);
-            document.body.removeChild(popup);
-            document.body.removeChild(overlay);
-            document.body.classList.remove("no-scroll");
-        });
 
-        document.getElementById('close').addEventListener("click", () => {
-            document.body.removeChild(popup);
-            document.body.removeChild(overlay);
-            document.body.classList.remove("no-scroll");
+            // Hide the appointment selection content and show patient details form
+            popup.innerHTML = `
+                <span id='close-details' class="close-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="black">
+                        <path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/>
+                    </svg>
+                </span>
+                <h2 style="text-align: center; color: #0f346c; margin-bottom: 20px;">Patient Details</h2>
+                
+                <div style="padding: 20px;">
+                    <p style="text-align: center; margin-bottom: 20px; color: #666;">
+                        <strong>Appointment:</strong> ${selectedDoc.name} on ${selectedDate} at ${selectedTime}
+                    </p>
+                    
+                    <form id="patient-form" style="display: flex; flex-direction: column; gap: 15px;">
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Patient Name *</label>
+                            <input type="text" id="patient-name" required 
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Gender *</label>
+                            <select id="patient-gender" required 
+                                    style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Phone Number *</label>
+                            <input type="tel" id="patient-phone" required 
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;"
+                                   placeholder="Enter 10-digit phone number">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Age *</label>
+                            <input type="number" id="patient-age" required min="1" max="120"
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;"
+                                   placeholder="Enter age">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Blood Group</label>
+                            <select id="patient-blood-group" 
+                                    style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                                <option value="">Select Blood Group</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Address *</label>
+                            <textarea id="patient-address" required rows="3"
+                                      style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; resize: vertical;"
+                                      placeholder="Enter complete address"></textarea>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px; margin-top: 20px;">
+                            <button type="button" id="back-btn" 
+                                    style="flex: 1; padding: 12px; background-color: #ccc; border: none; color: #333; border-radius: 5px; font-size: 16px; cursor: pointer;">
+                                Back
+                            </button>
+                            <button type="submit" id="final-confirm-btn" 
+                                    style="flex: 2; padding: 12px; background-color: #0f346c; border: none; color: white; border-radius: 5px; font-size: 16px; cursor: pointer;">
+                                Confirm Booking
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `;
+
+            // Close button for patient details form
+            document.getElementById("close-details").addEventListener("click", closePopup);
+
+            // Back button - return to appointment selection
+            document.getElementById("back-btn").addEventListener("click", function() {
+                // Recreate the original appointment selection popup
+                location.reload(); // Simple way to reset, you can implement a more elegant solution
+            });
+
+            // Handle form submission
+            document.getElementById("patient-form").addEventListener("submit", function(e) {
+                e.preventDefault();
+                
+                // Get patient details
+                const patientName = document.getElementById("patient-name").value.trim();
+                const patientGender = document.getElementById("patient-gender").value;
+                const patientPhone = document.getElementById("patient-phone").value.trim();
+                const patientAge = document.getElementById("patient-age").value;
+                const patientBloodGroup = document.getElementById("patient-blood-group").value;
+                const patientAddress = document.getElementById("patient-address").value.trim();
+                
+                // Validate phone number
+                if (!/^\d{10}$/.test(patientPhone)) {
+                    alert("Please enter a valid 10-digit phone number!");
+                    return;
+                }
+                
+                // Create comprehensive appointment object with patient details
+                const appointment = {
+                    doctorName: selectedDoc.name,
+                    doctorDepartment: selectedDoc.dep,
+                    doctorImage: selectedDoc.image,
+                    doctorExperience: selectedDoc.experience,
+                    doctorLanguages: selectedDoc.languages,
+                    date: selectedDate,
+                    time: selectedTime,
+                    patientDetails: {
+                        name: patientName,
+                        gender: patientGender,
+                        phone: patientPhone,
+                        age: parseInt(patientAge),
+                        bloodGroup: patientBloodGroup,
+                        address: patientAddress
+                    },
+                    bookedAt: new Date().toISOString(),
+                    appointmentId: Date.now() + Math.random() // Simple unique ID
+                };
+                
+                // Store in local storage
+                let appointments = JSON.parse(localStorage.getItem('appointments')) || [];
+                appointments.push(appointment);
+                localStorage.setItem('appointments', JSON.stringify(appointments));
+                
+                // Show success message
+                alert(`Appointment successfully booked!\n\nPatient: ${patientName}\nDoctor: ${selectedDoc.name}\nDate: ${selectedDate}\nTime: ${selectedTime}`);
+                closePopup();
+            });
         });
     });
 });
@@ -2328,14 +4049,15 @@ docCards11.forEach(card => {
 const docCards12 = document.querySelectorAll('.d13');
 
 docCards12.forEach(card => {
-    card.addEventListener("click", () => {
-        const btn11 = card.querySelector('button');
-        const docId = btn11.getAttribute('id');
-        if (!docId) return;
+    card.addEventListener("click", function () {
+        const btn = this.querySelector("button");
+        if (!btn) return;
 
+        const docId = btn.getAttribute("id");
         const selectedDoc = doctors.find(doctor => doctor.id == docId);
         if (!selectedDoc) return;
 
+        // Generate next 4 days
         const dates = [];
         const today = new Date();
         for (let i = 0; i < 4; i++) {
@@ -2344,6 +4066,7 @@ docCards12.forEach(card => {
             dates.push(date.toDateString());
         }
 
+        // Available time slots
         const timeSlots = [
             "10:00 AM - 11:00 AM",
             "11:00 AM - 12:00 PM",
@@ -2354,15 +4077,16 @@ docCards12.forEach(card => {
         // Create overlay
         const overlay = document.createElement("div");
         overlay.classList.add("popup-overlay");
+        document.body.appendChild(overlay);
+        document.body.style.overflow = "hidden";
 
-        // Create popup
+        // Create the pop-up container
         const popup = document.createElement("div");
         popup.classList.add("popup");
-        popup.style.overflowY = "auto";
-          popup.style.scrollbarWidth = 'none'; // Hides scrollbar in Firefox
-        popup.style.msOverflowStyle = 'none'; // Hides scrollbar in IE/Edge
-        popup.style.WebkitOverflowScrolling = 'touch';  
-
+        popup.style.overflowY = "auto"; 
+        popup.style.scrollbarWidth = 'none';
+        popup.style.msOverflowStyle = 'none';
+        popup.style.WebkitOverflowScrolling = 'touch'
         popup.innerHTML = `
             <span id='close' class="close-btn">
                 <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="black">
@@ -2370,6 +4094,7 @@ docCards12.forEach(card => {
                 </svg>
             </span>
             <h3>${selectedDoc.dep}</h3>
+
             <div style='display: flex; margin-bottom: 10px;'>
                 <img src='${selectedDoc.image}' alt='Doctor Image' style='width: 260px; height: 260px; border-radius: 50%; object-fit: cover; margin-right: 10px; position:relative; top:-10px; left:2rem'>
                 <div style='width:60%; margin-left:5rem; border:1px solid white; text-align:center; margin-top:20px'>
@@ -2388,80 +4113,211 @@ docCards12.forEach(card => {
             <h3>Select a Time Slot:</h3>
             <div id="time-container" class="time-container"></div>
 
-            <button id="confirm-btn" class="confirm-btn" disabled>Confirm Appointment</button>
+            <button id="confirm-btn" class="confirm-btn">Confirm Appointment</button>
         `;
 
-        document.body.appendChild(overlay);
         document.body.appendChild(popup);
-        document.body.classList.add("no-scroll");
 
         let selectedDate = null;
         let selectedTime = null;
 
-        function updateTimeSlots() {
-            const timeContainer = document.getElementById("time-container");
-            timeContainer.innerHTML = "";
-            const now = new Date();
-            const currentHour = now.getHours();
-
-            timeSlots.forEach(slot => {
-                const [startTime] = slot.split(" - "); 
-                const [hour, minute] = startTime.split(":");
-                const isPM = startTime.includes("PM");
-                let slotHour = parseInt(hour);
-
-                if (isPM && slotHour !== 12) slotHour += 12;
-                if (!isPM && slotHour === 12) slotHour = 0;
-
-                const isPastSlot = selectedDate === today.toDateString() && slotHour <= currentHour;
-
-                const timeDiv = document.createElement("div");
-                timeDiv.classList.add("time-box");
-                timeDiv.textContent = slot;
-                if (isPastSlot) {
-                    timeDiv.classList.add("disabled");
-                    timeDiv.style.opacity = "0.5";
-                    timeDiv.style.pointerEvents = "none";
-                } else {
-                    timeDiv.addEventListener("click", function () {
-                        document.querySelectorAll(".time-box").forEach(t => t.classList.remove("active"));
-                        this.classList.add("active");
-                        selectedTime = this.textContent;
-                        document.getElementById("confirm-btn").disabled = false;
-                    });
-                }
-                timeContainer.appendChild(timeDiv);
-            });
-        }
-
+        // Handle date selection (unchanged)
         document.querySelectorAll(".date-box").forEach(dateDiv => {
             dateDiv.addEventListener("click", function () {
                 document.querySelectorAll(".date-box").forEach(d => d.classList.remove("active"));
                 this.classList.add("active");
                 selectedDate = this.getAttribute("data-date");
 
-                updateTimeSlots();
+                const timeContainer = document.getElementById("time-container");
+                timeContainer.innerHTML = "";
+
+                const isToday = (new Date(selectedDate).toDateString() === today.toDateString());
+                const currentHour = today.getHours();
+
+                timeSlots.forEach(slot => {
+                    const timeDiv = document.createElement("div");
+                    timeDiv.classList.add("time-box");
+                    timeDiv.textContent = slot;
+
+                    const [startHour] = slot.split(":")[0].split(" ");
+                    if (isToday && parseInt(startHour) <= currentHour) {
+                        timeDiv.classList.add("disabled");
+                        timeDiv.style.opacity = "0.5";
+                    } else {
+                        timeDiv.addEventListener("click", function () {
+                            document.querySelectorAll(".time-box").forEach(t => t.classList.remove("active"));
+                            this.classList.add("active");
+                            selectedTime = this.textContent;
+                        });
+                    }
+
+                    timeContainer.appendChild(timeDiv);
+                });
             });
         });
 
-        document.getElementById("confirm-btn").addEventListener("click", () => {
+        // Close popup function
+        function closePopup() {
+            popup.remove();
+            overlay.remove();
+            document.body.style.overflow = "";
+        }
+
+        // Close popup on clicking the close button
+        document.getElementById("close").addEventListener("click", closePopup);
+        overlay.addEventListener("click", closePopup);
+
+        // Modified confirm button - now shows patient details form
+        document.getElementById("confirm-btn").addEventListener("click", function () {
             if (!selectedDate || !selectedTime) {
-                alert("Please select both a date and time.");
+                alert("Please select a date and time slot!");
                 return;
             }
-            alert(`Appointment booked with ${selectedDoc.name} on ${selectedDate} at ${selectedTime}`);
-            document.body.removeChild(popup);
-            document.body.removeChild(overlay);
-            document.body.classList.remove("no-scroll");
-        });
 
-        document.getElementById('close').addEventListener("click", () => {
-            document.body.removeChild(popup);
-            document.body.removeChild(overlay);
-            document.body.classList.remove("no-scroll");
+            // Hide the appointment selection content and show patient details form
+            popup.innerHTML = `
+                <span id='close-details' class="close-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="black">
+                        <path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/>
+                    </svg>
+                </span>
+                <h2 style="text-align: center; color: #0f346c; margin-bottom: 20px;">Patient Details</h2>
+                
+                <div style="padding: 20px;">
+                    <p style="text-align: center; margin-bottom: 20px; color: #666;">
+                        <strong>Appointment:</strong> ${selectedDoc.name} on ${selectedDate} at ${selectedTime}
+                    </p>
+                    
+                    <form id="patient-form" style="display: flex; flex-direction: column; gap: 15px;">
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Patient Name *</label>
+                            <input type="text" id="patient-name" required 
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Gender *</label>
+                            <select id="patient-gender" required 
+                                    style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Phone Number *</label>
+                            <input type="tel" id="patient-phone" required 
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;"
+                                   placeholder="Enter 10-digit phone number">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Age *</label>
+                            <input type="number" id="patient-age" required min="1" max="120"
+                                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;"
+                                   placeholder="Enter age">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Blood Group</label>
+                            <select id="patient-blood-group" 
+                                    style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                                <option value="">Select Blood Group</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Address *</label>
+                            <textarea id="patient-address" required rows="3"
+                                      style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; resize: vertical;"
+                                      placeholder="Enter complete address"></textarea>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px; margin-top: 20px;">
+                            <button type="button" id="back-btn" 
+                                    style="flex: 1; padding: 12px; background-color: #ccc; border: none; color: #333; border-radius: 5px; font-size: 16px; cursor: pointer;">
+                                Back
+                            </button>
+                            <button type="submit" id="final-confirm-btn" 
+                                    style="flex: 2; padding: 12px; background-color: #0f346c; border: none; color: white; border-radius: 5px; font-size: 16px; cursor: pointer;">
+                                Confirm Booking
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `;
+
+            // Close button for patient details form
+            document.getElementById("close-details").addEventListener("click", closePopup);
+
+            // Back button - return to appointment selection
+            document.getElementById("back-btn").addEventListener("click", function() {
+                // Recreate the original appointment selection popup
+                location.reload(); // Simple way to reset, you can implement a more elegant solution
+            });
+
+            // Handle form submission
+            document.getElementById("patient-form").addEventListener("submit", function(e) {
+                e.preventDefault();
+                
+                // Get patient details
+                const patientName = document.getElementById("patient-name").value.trim();
+                const patientGender = document.getElementById("patient-gender").value;
+                const patientPhone = document.getElementById("patient-phone").value.trim();
+                const patientAge = document.getElementById("patient-age").value;
+                const patientBloodGroup = document.getElementById("patient-blood-group").value;
+                const patientAddress = document.getElementById("patient-address").value.trim();
+                
+                // Validate phone number
+                if (!/^\d{10}$/.test(patientPhone)) {
+                    alert("Please enter a valid 10-digit phone number!");
+                    return;
+                }
+                
+                // Create comprehensive appointment object with patient details
+                const appointment = {
+                    doctorName: selectedDoc.name,
+                    doctorDepartment: selectedDoc.dep,
+                    doctorImage: selectedDoc.image,
+                    doctorExperience: selectedDoc.experience,
+                    doctorLanguages: selectedDoc.languages,
+                    date: selectedDate,
+                    time: selectedTime,
+                    patientDetails: {
+                        name: patientName,
+                        gender: patientGender,
+                        phone: patientPhone,
+                        age: parseInt(patientAge),
+                        bloodGroup: patientBloodGroup,
+                        address: patientAddress
+                    },
+                    bookedAt: new Date().toISOString(),
+                    appointmentId: Date.now() + Math.random() // Simple unique ID
+                };
+                
+                // Store in local storage
+                let appointments = JSON.parse(localStorage.getItem('appointments')) || [];
+                appointments.push(appointment);
+                localStorage.setItem('appointments', JSON.stringify(appointments));
+                
+                // Show success message
+                alert(`Appointment successfully booked!\n\nPatient: ${patientName}\nDoctor: ${selectedDoc.name}\nDate: ${selectedDate}\nTime: ${selectedTime}`);
+                closePopup();
+            });
         });
     });
 });
+
 
      
 

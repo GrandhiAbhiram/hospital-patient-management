@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Admin Login</title>
+      <style>
+            body {
+                  background-color: white;
+
+                  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif
+            }
+
+            nav {
+                  width: 100vw;
+                  height: 6vh;
+                  border: 1px solid black;
+                  position: fixed;
+                  top: 0;
+                  left: 0;
+                  box-sizing: border-box;
+                  background-color: #0f346c;
+                  color: white;
+                  display: flex;
+                  justify-content: center;
+                  align-items: center;
+
+            }
+
+            #div1 {
+                  width: 50vw;
+                  height: 50vh;
+                  border: 1px solid black;
+                  border-radius: 10px;
+                  position: relative;
+                  top: 20vh;
+
+            }
+      </style>
+</head>
+
+<body>
+      <nav>
+            <h1 STYLE="font-weight:400;text-transform:uppercase">BASAVATARAKAM Hospitals</h1>
+      </nav>
+      <center>
+            <br><br>
+            <h3 style="color:orange;font-weight:500;font-size: 1.2rem;">
+                  Select an option to login as an admin or to register as a new admin.
+            </h3>
+            <div style="display:flex;justify-content: center;align-items: center;margin-top:20px">
+                  <button style="width:6vw;height:4vh;background-color:#0f346c;color:white;border-radius:2rem">Login
+                  </button><button
+                        style="margin-left:2%;width:6vw;height:4vh;;background-color:#0f346c;color:white;border-radius:2rem">Register</button>
+            </div>
+            <div id="div1">
+                  <h1 style="color:#0f346c;font-weight:300;padding-bottom:1px;display:inline-block">
+                        Admin Login</h1>
+                  <form action="">
+
+                        <label for="username">Username:</label>
+                        <input type="text" id="username" name="username" required><br><br>
+
+                        <label for="password">Password:</label>
+                        <input type="password" id="password" name="password" required><br>
+                        <a href="" style="text-decoration: none;margin-left:35%;color:orange;padding-top:1px">Forget
+                              Password ?</a>
+                        <br><br>
+
+                        <button type="submit">Login</button>
+                        <button type="reset">Reset</button>
+                        <a href="/"><button type="button">Back to Home</button></a>
+                        <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+                  </form>
+
+            </div>
+      </center>
+
+
+</body>
+
+</html>

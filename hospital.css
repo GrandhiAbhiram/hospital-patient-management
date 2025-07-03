@@ -20,7 +20,8 @@ nav{
     justify-content: space-between;
     color:0f346c;
     max-height: 70px;
-    position: relative;
+    position: fixed;
+    top: 0;
     z-index: 1000;
     width: 100%;
     border: 1px solid black;

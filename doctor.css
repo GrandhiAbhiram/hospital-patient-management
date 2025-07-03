@@ -25,6 +25,8 @@ nav{
     display: flex;
     justify-content: space-between;
     z-index: 1000;
+    position:fixed;
+    top: 0;
     width: 100%;
     border: 1px solid black;
     border-top: none;
